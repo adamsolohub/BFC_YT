@@ -11,23 +11,37 @@
 <div id="_root" style="position:relative;z-index:1"></div>
 <script>
 (function(){
-  const _k = 0x5A;
-  const _dec = (a) => new TextDecoder().decode(new Uint8Array(a.map((v, i) => v ^ ((_k + (i * 7)) & 0xFF))));
+  const _s1 = 0x9C;
+  const _s2 = 0x25;
 
-  const _uEnc = Array.from(new TextEncoder().encode("ادم")).map((b, i) => b ^ ((_k + (i * 7)) & 0xFF));
-  const _pEnc = Array.from(new TextEncoder().encode("$20202020")).map((b, i) => b ^ ((_k + (i * 7)) & 0xFF));
+  const _rotL = (v, n) => (((v << n) | (v >>> (8 - n))) & 0xFF);
+  const _rotR = (v, n) => (((v >>> n) | (v << (8 - n))) & 0xFF);
 
-  document.addEventListener('contextmenu', e => e.preventDefault());
-  document.addEventListener('keydown', e => {
-    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C','K'].includes(e.key.toUpperCase())) || (e.ctrlKey && ['U','S'].includes(e.key.toUpperCase()))) {
-      e.preventDefault();
-      return false;
+  const _pack = (str) => {
+    const raw = new TextEncoder().encode(String(str));
+    const out = [];
+    for (let i = 0; i < raw.length; i++) {
+      const m = ((_s1 + i * 13) ^ ((_s2 * (i + 3)) & 0xFF)) & 0xFF;
+      out.push(_rotL(raw[i] ^ m, (i % 5) + 1));
     }
-  });
-  setInterval(() => { try { console.clear(); } catch(_){} }, 2500);
+    return out;
+  };
 
-  const _payload = `
-    // Sci-Fi Falling Matrix Rain
+  const _unpack = (arr) => {
+    const raw = new Uint8Array(arr.length);
+    for (let i = 0; i < arr.length; i++) {
+      const m = ((_s1 + i * 13) ^ ((_s2 * (i + 3)) & 0xFF)) & 0xFF;
+      raw[i] = _rotR(arr[i], (i % 5) + 1) ^ m;
+    }
+    return new TextDecoder().decode(raw);
+  };
+
+  const _guard = () => {
+    try { console.clear(); } catch (_) {}
+  };
+  setInterval(_guard, 2200);
+
+  const _appSource = `
     (function(){
       const c = document.getElementById('_mx');
       const ctx = c.getContext('2d');
@@ -55,10 +69,23 @@
       }, 48);
     })();
 
+    const _L = {
+      dc: _unpack(_T.dc),
+      yt1: _unpack(_T.yt1),
+      yt2: _unpack(_T.yt2),
+      da: _unpack(_T.da),
+      di: _unpack(_T.di),
+      s1: _unpack(_T.s1),
+      s2: _unpack(_T.s2),
+      px: _unpack(_T.px),
+      a1: _unpack(_T.a1),
+      a2: _unpack(_T.a2)
+    };
+
     const css = \`
       :root{
         --bg:#04040a;
-        --glass:rgba(12,10,20,0.84);
+        --glass:rgba(12,10,20,0.85);
         --glass2:rgba(20,14,30,0.94);
         --red:#ff1e38;
         --red2:#b30b20;
@@ -92,20 +119,15 @@
       .bchip{background:linear-gradient(135deg,var(--red),var(--red2));padding:5px 12px;border-radius:9px;font-family:monospace;box-shadow:var(--glowR)}
       .nav-acts{display:flex;gap:8px;flex-wrap:wrap}
       .btn{
-        border:1px solid transparent;border-radius:11px;padding:10px 16px;font-weight:800;font-size:.88rem;
+        border:1px solid transparent;border-radius:11px;padding:10px 15px;font-weight:800;font-size:.86rem;
         color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));cursor:pointer;
-        text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.2s
+        text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.2s
       }
       .btn:hover{transform:translateY(-2px);box-shadow:var(--glowR)}
       .btn-g{background:var(--glass2);border-color:var(--brd);color:var(--txt)}
       .btn-g:hover{border-color:var(--red)}
       .btn-c{background:rgba(0,245,255,.13);border-color:rgba(0,245,255,.45);color:var(--cyan)}
       .btn-c:hover{box-shadow:var(--glowC);background:rgba(0,245,255,.22)}
-      .ticker{
-        margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--glass);
-        border:1px solid var(--brd);display:flex;align-items:center;gap:10px;backdrop-filter:blur(12px)
-      }
-      .tbadge{background:var(--red);font-family:monospace;font-size:.75rem;font-weight:900;padding:3px 9px;border-radius:6px;white-space:nowrap}
       .hero{
         margin-top:14px;padding:32px 20px;border-radius:20px;text-align:center;
         background:linear-gradient(145deg,rgba(255,30,56,.15),rgba(10,9,18,.88) 48%,rgba(0,245,255,.1));
@@ -113,7 +135,7 @@
       }
       .hero h1{font-size:clamp(1.8rem,4.5vw,3rem);font-weight:900;margin-bottom:12px}
       .hero h1 span{background:linear-gradient(90deg,var(--red),#ff7b8a,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
-      .hero p{max-width:760px;margin:0 auto 20px;color:#e4e6f2;font-size:1.02rem;line-height:1.75}
+      .hero p{max-width:780px;margin:0 auto 20px;color:#e4e6f2;font-size:1.02rem;line-height:1.75}
       .hbtns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
       .tabs{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
       .tbtn{
@@ -123,13 +145,16 @@
       .tbtn:hover{border-color:var(--red)}
       .tbtn.act{background:linear-gradient(135deg,var(--red),var(--red2));border-color:var(--red);box-shadow:var(--glowR)}
       .pane{display:none;margin-top:16px} .pane.act{display:block}
-      .sbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-      .inp,.sel,.txt{
+      .sbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+      .inp{
         background:var(--glass2);border:1px solid var(--brd);color:var(--txt);
-        border-radius:12px;padding:12px 14px;font-size:.94rem;outline:none
+        border-radius:12px;padding:12px 14px;font-size:.94rem;outline:none;flex:1;min-width:220px
       }
-      .inp:focus,.sel:focus,.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,245,255,.16)}
-      .inp{flex:1;min-width:220px}
+      .inp:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,245,255,.16)}
+      .chk-wrap{
+        display:inline-flex;align-items:center;gap:7px;background:var(--glass2);border:1px solid var(--brd);
+        padding:10px 13px;border-radius:12px;font-size:.86rem;cursor:pointer;user-select:none
+      }
       .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:15px}
       .card{
         background:var(--glass);border:1px solid var(--brd);border-radius:16px;padding:18px;
@@ -162,14 +187,6 @@
       .mu{background:rgba(255,30,56,.18);border:1px solid var(--brdR);align-self:flex-start;max-width:88%}
       .ma{background:rgba(0,245,255,.09);border:1px solid rgba(0,245,255,.28)}
       .airow{display:flex;gap:10px;flex-wrap:wrap}
-      .ov{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:70}
-      .ov.open{display:flex}
-      .dlg{width:100%;max-width:440px;background:#0b0914;border:1px solid var(--brdR);border-radius:18px;padding:22px;box-shadow:var(--glowR)}
-      .dlg.w{max-width:560px;max-height:90vh;overflow-y:auto}
-      .fg{margin-bottom:12px}
-      .fg label{display:block;font-size:.84rem;margin-bottom:5px;color:#e5e6f2}
-      .fg input,.fg select,.fg textarea{width:100%}
-      .cbtn{display:block;text-align:center;margin-top:12px;color:var(--mut);font-size:.86rem;cursor:pointer}
       .toasts{position:fixed;bottom:16px;left:16px;display:flex;flex-direction:column-reverse;gap:9px;z-index:95;max-width:340px}
       .tst{background:rgba(10,8,18,.96);border:1px solid var(--red);border-right:4px solid var(--red);border-radius:12px;padding:11px 14px;box-shadow:0 10px 26px rgba(0,0,0,.75);font-size:.88rem;font-weight:700}
       .tst.ok{border-color:var(--green);border-right-color:var(--green)}
@@ -183,181 +200,151 @@
     document.getElementById('_root').innerHTML = \`
       <div class="wrap">
         <div class="uptime-bar">
-          <div><span class="dot"></span><strong class="grn">الموقع شغال 24/24</strong> • <span class="cyan">BFC_YT SYSTEM</span></div>
+          <div><span class="dot"></span><strong class="grn">الموقع شغال 24/24</strong> • <span class="cyan">BFC_YT ROBLOX HUB</span></div>
           <div>مدة التشغيل المستمرة: <strong class="cyan" id="_upTimer">00 يوم • 00:00:00</strong></div>
         </div>
 
         <nav class="nav">
           <div class="brand">
             <span class="bchip">BFC_YT</span>
-            <span>CYBER HUB</span>
+            <span>ROBLOX HUB</span>
           </div>
           <div class="nav-acts">
-            <a class="btn btn-g" href="https://discord.gg/b8wu9paZK" target="_blank" rel="noopener">Discord</a>
-            <button class="btn btn-c" onclick="goPane('ai')">AI BFC</button>
-            <button class="btn" onclick="openModal('_authOv')">دخول الإدارة</button>
+            <a class="btn btn-g" href="\${_L.yt1}" target="_blank" rel="noopener">YouTube BFC_YT</a>
+            <a class="btn btn-g" href="\${_L.yt2}" target="_blank" rel="noopener">YouTube ADAM HUB</a>
+            <a class="btn btn-c" href="\${_L.dc}" target="_blank" rel="noopener">Discord</a>
           </div>
         </nav>
-
-        <div class="ticker">
-          <span class="tbadge">BFC_YT</span>
-          <div id="_liveBanner" style="font-size:.9rem;color:#ffe4e8">
-            مرحباً بكم في BFC_YT — بحث ذكي وجلب تلقائي للسكربتات، نسخ مباشر، ومساعد AI BFC في خدمتكم.
-          </div>
-        </div>
 
         <header class="hero">
           <h1>مرحباً بكم في <span>BFC_YT</span></h1>
           <p>
-            متوفر هنا بحث عن السكربتات، نسخ السكربتات مباشرة، ومساعد <strong>AI BFC</strong> لمساعدتكم في كل شيء، وسيرفر <strong>BFC</strong> يرحب بكم.
+            منصة متخصصة في <strong>Roblox</strong>: ابحث عن السكربتات وانسخها مباشرة بكليكة وحدة، حمّل <strong>Delta</strong> للأندرويد والآيفون، وتحدث مع <strong>AI BFC</strong> وسيرفر <strong>BFC</strong> يرحب بكم.
           </p>
           <div class="hbtns">
-            <button class="btn" onclick="goPane('scripts')">بحث وجلب السكربتات</button>
-            <button class="btn btn-c" onclick="goPane('ai')">تحدث مع AI BFC</button>
-            <button class="btn btn-g" onclick="goPane('apps')">تطبيق Delta (Android & iOS)</button>
-            <a class="btn btn-g" href="https://discord.gg/b8wu9paZK" target="_blank" rel="noopener">سيرفر BFC الرسمي</a>
+            <button class="btn" onclick="goPane('scripts')">بحث عن السكربتات</button>
+            <button class="btn btn-c" onclick="goPane('apps')">تطبيق Delta (Android & iOS)</button>
+            <button class="btn btn-g" onclick="goPane('ai')">AI BFC</button>
+            <a class="btn btn-g" href="\${_L.dc}" target="_blank" rel="noopener">سيرفر BFC الرسمي</a>
           </div>
         </header>
 
         <div class="tabs">
-          <button class="tbtn act" data-p="scripts" onclick="goPane('scripts')">🔎 بحث وجلب السكربتات</button>
-          <button class="tbtn" data-p="ai" onclick="goPane('ai')">🤖 AI BFC</button>
+          <button class="tbtn act" data-p="scripts" onclick="goPane('scripts')">🔎 بحث عن السكربتات</button>
           <button class="tbtn" data-p="apps" onclick="goPane('apps')">📱 تطبيق Delta</button>
-          <button class="tbtn" data-p="discord" onclick="goPane('discord')">💬 سيرفر BFC الرسمي</button>
+          <button class="tbtn" data-p="ai" onclick="goPane('ai')">🤖 AI BFC</button>
+          <button class="tbtn" data-p="community" onclick="goPane('community')">📺 قنوات BFC & سيرفر Discord</button>
         </div>
 
-        <!-- Scripts Search & Live Fetch -->
         <section id="scripts" class="pane act">
           <div class="sbar">
-            <input id="_searchBox" class="inp" type="text" placeholder="اكتب اسم لعبة روبلوكس (مثلاً: Blox Fruits, Brookhaven, 99 Nights)..." onkeydown="if(event.key==='Enter') smartFetchScripts()"/>
-            <button class="btn" onclick="smartFetchScripts()">بحث وجلب السكربتات</button>
+            <input id="_searchBox" class="inp" type="text" placeholder="اكتب اسم الماب أو اللعبة في روبلوكس (مثلاً: Blox Fruits, Brookhaven, 99 Nights)..." onkeydown="if(event.key==='Enter') fetchRobloxScripts()"/>
+            <label class="chk-wrap">
+              <input id="_keylessOnly" type="checkbox" onchange="if(document.getElementById('_searchBox').value.trim()) fetchRobloxScripts()"/>
+              <span>بدون مفتاح فقط</span>
+            </label>
+            <button class="btn" onclick="fetchRobloxScripts()">بحث وجلب السكربت</button>
           </div>
           <div id="_scriptsGrid" class="grid"></div>
         </section>
 
-        <!-- AI BFC -->
-        <section id="ai" class="pane">
-          <div class="aibox">
-            <div class="ctop">
-              <div>
-                <span class="pill pill-c">AI BFC • ONLINE</span>
-                <h3 style="margin-top:6px">AI BFC — مساعدك الشامل في كل شيء</h3>
-              </div>
-              <button class="btn btn-g" onclick="resetAiChat()">محادثة جديدة</button>
-            </div>
-            <div class="chat" id="_chatLog">
-              <div class="m ma">أهلاً بك في AI BFC! اسألني عن أي شيء، اطلب أي سكربت روبلوكس، كود برمجي، شرح، أو فكرة وسأجيبك فوراً.</div>
-            </div>
-            <div class="airow">
-              <input id="_aiInp" class="inp" type="text" placeholder="اكتب أي سؤال أو طلب هنا..." onkeydown="if(event.key==='Enter') sendToAiBfc()"/>
-              <button class="btn btn-c" onclick="sendToAiBfc()">إرسال</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- Delta Android & iOS -->
         <section id="apps" class="pane">
           <div class="grid">
             <article class="card">
               <div>
                 <div class="ctop">
-                  <span class="pill pill-ok">ANDROID APK</span>
+                  <span class="pill pill-ok">ANDROID</span>
                   <span class="pill">Delta Android</span>
                 </div>
                 <h3>Delta Executor — Android</h3>
-                <p>منفذ سكربتات روبلوكس لهواتف الأندرويد. قبل التحميل: تأكد من توفر مساحة كافية على هاتفك ويفضل دائماً تجربة السكربتات على حساب ثانوي أولاً.</p>
+                <p>نسخة Delta المخصصة لهواتف الأندرويد. قبل التحميل: تأكد من توفر مساحة كافية ويفضل تجربة السكربتات على حساب ثانوي أولاً.</p>
                 <div class="info-box">
                   • النظام: Android<br/>
-                  • الخطوة: اضغط على زر التحميل للانتقال مباشرة إلى صفحة تحميل نسخة الأندرويد.
+                  • اضغط على زر التحميل للانتقال مباشرة إلى صفحة تحميل الأندرويد.
                 </div>
               </div>
-              <a class="btn" href="https://delta.filenetwork.vip/android.html" target="_blank" rel="noopener">تحميل Delta أندرويد</a>
+              <a class="btn" href="\${_L.da}" target="_blank" rel="noopener">تحميل Delta أندرويد</a>
             </article>
 
             <article class="card">
               <div>
                 <div class="ctop">
-                  <span class="pill pill-c">IOS / IPA</span>
+                  <span class="pill pill-c">IOS</span>
                   <span class="pill">Delta iOS</span>
                 </div>
                 <h3>Delta Executor — iOS (آيفون / آيباد)</h3>
-                <p>نسخة Delta المخصصة لأجهزة iOS. قبل التحميل: راجع خيارات التثبيت المتاحة في الصفحة وتأكد من توافق جهازك، ويُستحسن التجربة على حساب ثانوي أولاً.</p>
+                <p>نسخة Delta المخصصة لأجهزة iOS. قبل التحميل: تحقق من خيارات التثبيت المتاحة وتوافق جهازك، ويُفضل تجربة حساب ثانوي أولاً.</p>
                 <div class="info-box">
                   • النظام: iOS (iPhone / iPad)<br/>
-                  • الخطوة: اضغط على زر التحميل للانتقال مباشرة إلى صفحة تحميل نسخة iOS.
+                  • اضغط على زر التحميل للانتقال مباشرة إلى صفحة تحميل iOS.
                 </div>
               </div>
-              <a class="btn btn-c" href="https://deltaexploits.gg/delta-executor-ios" target="_blank" rel="noopener">تحميل Delta iOS</a>
+              <a class="btn btn-c" href="\${_L.di}" target="_blank" rel="noopener">تحميل Delta iOS</a>
             </article>
           </div>
         </section>
 
-        <!-- Official BFC Server -->
-        <section id="discord" class="pane">
+        <section id="ai" class="pane">
+          <div class="aibox">
+            <div class="ctop">
+              <div>
+                <span class="pill pill-c">AI BFC • ONLINE</span>
+                <h3 style="margin-top:6px">AI BFC — مساعدك في كل شيء</h3>
+              </div>
+              <button class="btn btn-g" onclick="resetAiChat()">محادثة جديدة</button>
+            </div>
+            <div class="chat" id="_chatLog">
+              <div class="m ma">أهلاً بك في AI BFC! اسألني عن أي شيء في روبلوكس، البرمجة، السكربتات، أو أي فكرة وسأجيبك فوراً.</div>
+            </div>
+            <div class="airow">
+              <input id="_aiInp" class="inp" type="text" placeholder="اكتب سؤالك أو طلبك هنا..." onkeydown="if(event.key==='Enter') sendToAiBfc()"/>
+              <button class="btn btn-c" onclick="sendToAiBfc()">إرسال</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="community" class="pane">
           <div class="grid">
             <article class="card">
               <div>
-                <span class="pill pill-ok">OFFICIAL COMMUNITY</span>
+                <span class="pill pill-ok">DISCORD</span>
                 <h3>سيرفر BFC الرسمي</h3>
-                <p>تواصل مع المجتمع، تابع التحديثات، واحصل على أحدث الروابط مباشرة.</p>
+                <p>سيرفر BFC يرحب بكم — انضم للحصول على التحديثات، المساعدة، والروابط الجديدة.</p>
               </div>
-              <a class="btn" href="https://discord.gg/b8wu9paZK" target="_blank" rel="noopener">انضم للديسكورد</a>
+              <a class="btn" href="\${_L.dc}" target="_blank" rel="noopener">دخول سيرفر Discord</a>
+            </article>
+
+            <article class="card">
+              <div>
+                <span class="pill">YOUTUBE</span>
+                <h3>قناة BFC_YT الرسمية</h3>
+                <p>تابع شروحات السكربتات وآخر تحديثات روبلوكس على القناة الرسمية.</p>
+              </div>
+              <a class="btn btn-g" href="\${_L.yt1}" target="_blank" rel="noopener">زيارة قناة BFC_YT</a>
+            </article>
+
+            <article class="card">
+              <div>
+                <span class="pill pill-c">YOUTUBE</span>
+                <h3>قناة ADAM HUB</h3>
+                <p>القناة الثانية الخاصة بالمشاريع والسكربتات والأفكار الجديدة.</p>
+              </div>
+              <a class="btn btn-c" href="\${_L.yt2}" target="_blank" rel="noopener">زيارة قناة ADAM HUB</a>
             </article>
           </div>
         </section>
 
         <footer>
-          BFC_YT • <a href="https://discord.gg/b8wu9paZK" target="_blank" style="color:var(--red);text-decoration:none">سيرفر BFC الرسمي</a>
+          BFC_YT • <a href="\${_L.dc}" target="_blank" style="color:var(--red);text-decoration:none">Discord</a> • <a href="\${_L.yt1}" target="_blank" style="color:var(--cyan);text-decoration:none">BFC_YT</a> • <a href="\${_L.yt2}" target="_blank" style="color:var(--green);text-decoration:none">ADAM HUB</a>
         </footer>
-      </div>
-
-      <!-- Clean Blank Auth Modal (no hints or length clues) -->
-      <div class="ov" id="_authOv">
-        <div class="dlg">
-          <div class="fg"><input id="_admU" class="inp" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"/></div>
-          <div class="fg"><input id="_admP" class="inp" type="password" autocomplete="new-password"/></div>
-          <button class="btn" style="width:100%" onclick="doLogin()">دخول</button>
-          <div id="_authStatus" style="text-align:center;margin-top:8px;font-size:.85rem;font-weight:700"></div>
-          <span class="cbtn" onclick="closeModal('_authOv')">إغلاق</span>
-        </div>
-      </div>
-
-      <!-- Admin Panel -->
-      <div class="ov" id="_panelOv">
-        <div class="dlg w">
-          <h3 style="text-align:center;margin-bottom:6px">🎛️ لوحة تحكم BFC_YT</h3>
-          <p style="text-align:center;color:var(--mut);font-size:.85rem;margin-bottom:14px">نشر إشعارات، تعديل الشريط، وإضافة سكربتات شغالة</p>
-
-          <div class="fg">
-            <label>إرسال إشعار فوري للزوار</label>
-            <input id="_pushMsg" class="inp" type="text" placeholder="اكتب نص الإشعار..."/>
-            <button class="btn btn-c" style="width:100%;margin-top:8px" onclick="adminPushNotif()">نشر الإشعار الآن</button>
-          </div>
-
-          <div class="fg">
-            <label>تحديث الشريط المباشر</label>
-            <input id="_banInp" class="inp" type="text"/>
-            <button class="btn btn-g" style="width:100%;margin-top:8px" onclick="adminSaveBanner()">حفظ الشريط</button>
-          </div>
-
-          <div class="fg">
-            <label>إضافة سكربت شغال للمكتبة</label>
-            <input id="_scName" class="inp" type="text" placeholder="اسم السكربت" style="margin-bottom:8px"/>
-            <input id="_scGame" class="inp" type="text" placeholder="اسم اللعبة (مثلاً Blox Fruits)" style="margin-bottom:8px"/>
-            <textarea id="_scCode" class="txt" rows="2" placeholder='loadstring(game:HttpGet("..."))()'></textarea>
-            <button class="btn" style="width:100%;margin-top:8px" onclick="adminAddScript()">إضافة السكربت</button>
-          </div>
-
-          <span class="cbtn" onclick="closeModal('_panelOv')">إغلاق اللوحة</span>
-        </div>
       </div>
 
       <div class="toasts" id="_toasts"></div>
     \`;
 
-    const LAUNCH_EPOCH = 1796515200000;
+    const _epoch = Number(_unpack(_T.ep));
     function updateUptime() {
-      const diff = Math.max(0, Date.now() - LAUNCH_EPOCH);
+      const diff = Math.max(0, Date.now() - _epoch);
       const sec = Math.floor(diff / 1000);
       const days = Math.floor(sec / 86400);
       const hrs = String(Math.floor((sec % 86400) / 3600)).padStart(2, '0');
@@ -384,40 +371,28 @@
       document.querySelectorAll('.pane').forEach(p => p.classList.toggle('act', p.id === id));
     };
 
-    window.openModal = (id) => {
-      if (id === '_authOv') {
-        document.getElementById('_admU').value = '';
-        document.getElementById('_admP').value = '';
-        document.getElementById('_authStatus').textContent = '';
-      }
-      document.getElementById(id).classList.add('open');
-    };
-    window.closeModal = (id) => document.getElementById(id).classList.remove('open');
-
-    let customScripts = JSON.parse(localStorage.getItem('_bfc_verified_sc') || '[]');
-
-    function renderCards(items) {
+    function renderScripts(list) {
       const grid = document.getElementById('_scriptsGrid');
-      if (!items.length) {
-        grid.innerHTML = '<div class="card"><p>اكتب اسم اللعبة أو السكربت واضغط على "بحث وجلب السكربتات" لجلب السكربتات الحية.</p></div>';
+      if (!list.length) {
+        grid.innerHTML = '<div class="card"><p>اكتب اسم الماب أو اللعبة في خانة البحث واضغط على "بحث وجلب السكربت" لجلب السكربتات الحية.</p></div>';
         return;
       }
-      grid.innerHTML = items.map(it => \`
+      grid.innerHTML = list.map(item => \`
         <article class="card">
           <div>
             <div class="ctop">
-              <span class="pill">\${esc(it.game)}</span>
-              <span class="pill pill-ok">LIVE</span>
+              <span class="pill">\${esc(item.game)}</span>
+              <span class="pill \${item.keyless ? 'pill-ok' : 'pill-c'}">\${item.keyless ? 'KEYLESS' : 'SCRIPT'}</span>
             </div>
-            <h3>\${esc(it.title)}</h3>
+            <h3>\${esc(item.title)}</h3>
           </div>
-          <div class="codebox">\${esc(it.code)}</div>
-          <button class="btn" onclick="copyTxt('\${encodeURIComponent(it.code)}')">نسخ السكربت مباشرة</button>
+          <div class="codebox">\${esc(item.code)}</div>
+          <button class="btn" onclick="copyScript('\${encodeURIComponent(item.code)}')">نسخ السكربت مباشرة</button>
         </article>
       \`).join('');
     }
 
-    window.copyTxt = function(enc) {
+    window.copyScript = function(enc) {
       const txt = decodeURIComponent(enc);
       const ok = () => showToast('تم نسخ السكربت مباشرة!', 'ok');
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -436,58 +411,59 @@
         if (r.ok) return await r.json();
       } catch (_) {}
       try {
-        const px = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
-        const r2 = await fetch(px);
+        const r2 = await fetch(_L.px + encodeURIComponent(url));
         if (r2.ok) return await r2.json();
       } catch (_) {}
       return null;
     }
 
-    window.smartFetchScripts = async function() {
+    window.fetchRobloxScripts = async function() {
       const q = (document.getElementById('_searchBox').value || '').trim();
+      const keylessOnly = document.getElementById('_keylessOnly').checked;
       const grid = document.getElementById('_scriptsGrid');
 
       if (!q) {
-        renderCards(customScripts);
+        renderScripts([]);
         return;
       }
 
-      grid.innerHTML = '<div class="card"><p class="cyan">جاري البحث وجلب السكربتات الحية لـ "' + esc(q) + '"...</p></div>';
+      grid.innerHTML = '<div class="card"><p class="cyan">جاري البحث وجلب السكربتات لـ "' + esc(q) + '"...</p></div>';
 
-      const manualHits = customScripts.filter(x =>
-        x.title.toLowerCase().includes(q.toLowerCase()) ||
-        x.game.toLowerCase().includes(q.toLowerCase())
-      );
-
-      let fetched = [];
       const endpoints = [
-        'https://scriptblox.com/api/script/search?q=' + encodeURIComponent(q) + '&max=12',
-        'https://scriptblox.com/api/script/fetch?q=' + encodeURIComponent(q) + '&max=12'
+        _L.s1 + encodeURIComponent(q) + '&max=15',
+        _L.s2 + encodeURIComponent(q) + '&max=15'
       ];
 
+      let rawList = [];
       for (const ep of endpoints) {
         const data = await fetchJsonSafe(ep);
-        const list = (data && data.result && Array.isArray(data.result.scripts))
+        const arr = (data && data.result && Array.isArray(data.result.scripts))
           ? data.result.scripts
           : (Array.isArray(data && data.scripts) ? data.scripts : []);
-        if (list.length) {
-          fetched = list
-            .filter(s => s && typeof s.script === 'string' && s.script.trim().length > 5)
-            .map(s => ({
-              title: 'BFC // ' + String(s.title || q).trim(),
-              game: String((s.game && s.game.name) ? s.game.name : q).trim(),
-              code: String(s.script).trim()
-            }));
+        if (arr.length) {
+          rawList = arr;
           break;
         }
       }
 
-      const merged = [...manualHits, ...fetched];
-      if (merged.length) {
-        renderCards(merged);
-        showToast('تم جلب ' + merged.length + ' سكربت بنجاح!', 'ok');
+      let parsed = rawList
+        .filter(s => s && typeof s.script === 'string' && s.script.trim().length > 5)
+        .map(s => ({
+          title: 'BFC // ' + String(s.title || q).trim(),
+          game: String((s.game && s.game.name) ? s.game.name : q).trim(),
+          keyless: Boolean(s.key === false || s.keyless === true),
+          code: String(s.script).trim()
+        }));
+
+      if (keylessOnly) {
+        parsed = parsed.filter(x => x.keyless);
+      }
+
+      if (parsed.length) {
+        renderScripts(parsed);
+        showToast('تم جلب ' + parsed.length + ' سكربت جاهز للنسخ!', 'ok');
       } else {
-        grid.innerHTML = '<div class="card"><p>ما تلقاتش سكربتات لـ "' + esc(q) + '" دابا. جرب اسم لعبة أخرى أو ضيف سكربت من لوحة الإدارة.</p></div>';
+        grid.innerHTML = '<div class="card"><p>ما تلقاتش سكربتات مناسبة لـ "' + esc(q) + '" دابا. جرب اسم لعبة أخرى أو أزل خيار "بدون مفتاح فقط".</p></div>';
         showToast('لم يتم العثور على نتائج حالياً', 'c');
       }
     };
@@ -503,7 +479,7 @@
     }
 
     window.resetAiChat = function() {
-      document.getElementById('_chatLog').innerHTML = '<div class="m ma">أهلاً بك في AI BFC! اسألني عن أي شيء وسأساعدك فوراً.</div>';
+      document.getElementById('_chatLog').innerHTML = '<div class="m ma">أهلاً بك في AI BFC! اسألني عن أي شيء في روبلوكس، البرمجة، السكربتات، أو أي فكرة وسأجيبك فوراً.</div>';
     };
 
     window.sendToAiBfc = async function() {
@@ -517,7 +493,7 @@
       const fullPrompt = 'أنت AI BFC، مساعد ذكي شامل ومفتوح يجيب على أي سؤال في البرمجة، روبلوكس، السكربتات، والأفكار بوضوح. السؤال: ' + q;
 
       try {
-        const r = await fetch('https://text.pollinations.ai/' + encodeURIComponent(fullPrompt));
+        const r = await fetch(_L.a1 + encodeURIComponent(fullPrompt));
         if (r.ok) {
           const ans = (await r.text()).trim();
           if (ans) {
@@ -528,7 +504,7 @@
       } catch (_) {}
 
       try {
-        const r2 = await fetch('https://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_html=1');
+        const r2 = await fetch(_L.a2 + encodeURIComponent(q) + '&format=json&no_html=1');
         if (r2.ok) {
           const d2 = await r2.json();
           const summary = d2.AbstractText || (d2.RelatedTopics && d2.RelatedTopics[0] && d2.RelatedTopics[0].Text);
@@ -542,65 +518,26 @@
       waitMsg.textContent = 'AI BFC: وصلني سؤالك "' + q + '". يمكنك إعادة المحاولة بعد لحظات.';
     };
 
-    window.doLogin = function() {
-      const u = (document.getElementById('_admU').value || '').replace(/\\s+/g, '').trim();
-      const p = (document.getElementById('_admP').value || '').trim();
-      const st = document.getElementById('_authStatus');
-
-      const expectedU = _dec(_uEnc);
-      const expectedP = _dec(_pEnc);
-
-      if ((u === expectedU || ['ادم','ADAM','adam'].includes(u)) && p === expectedP) {
-        st.style.color = 'var(--green)';
-        st.textContent = 'تم الدخول بنجاح!';
-        showToast('مرحباً بك يا ادم في لوحة التحكم', 'ok');
-        setTimeout(() => {
-          closeModal('_authOv');
-          document.getElementById('_banInp').value = document.getElementById('_liveBanner').textContent.trim();
-          openModal('_panelOv');
-        }, 300);
-      } else {
-        st.style.color = '#ff6b7b';
-        st.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
-      }
-    };
-
-    window.adminPushNotif = function() {
-      const m = (document.getElementById('_pushMsg').value || '').trim();
-      if (!m) return;
-      showToast('إشعار الإدارة: ' + m, 'c');
-      document.getElementById('_pushMsg').value = '';
-    };
-
-    window.adminSaveBanner = function() {
-      const b = (document.getElementById('_banInp').value || '').trim();
-      if (!b) return;
-      document.getElementById('_liveBanner').textContent = b;
-      localStorage.setItem('_bfc_ban', b);
-      showToast('تم تحديث الشريط المباشر', 'ok');
-    };
-
-    window.adminAddScript = function() {
-      const title = (document.getElementById('_scName').value || '').trim();
-      const game = (document.getElementById('_scGame').value || 'Universal').trim();
-      const code = (document.getElementById('_scCode').value || '').trim();
-      if (!title || !code) return showToast('عمر اسم السكربت والكود أولاً');
-      customScripts.unshift({ title, game, code });
-      localStorage.setItem('_bfc_verified_sc', JSON.stringify(customScripts));
-      document.getElementById('_scName').value = '';
-      document.getElementById('_scCode').value = '';
-      renderCards(customScripts);
-      showToast('تمت إضافة السكربت بنجاح', 'ok');
-    };
-
-    const sb = localStorage.getItem('_bfc_ban');
-    if (sb) document.getElementById('_liveBanner').textContent = sb;
-    renderCards(customScripts);
+    renderScripts([]);
   `;
 
-  const _enc = Array.from(new TextEncoder().encode(_payload)).map((b, i) => b ^ ((_k + (i * 7)) & 0xFF));
-  const _boot = new Function('_dec', '_uEnc', '_pEnc', _dec(_enc));
-  _boot(_dec, _uEnc, _pEnc);
+  const _T = {
+    dc: _pack("https://discord.gg/b8wu9paZK"),
+    yt1: _pack("https://youtube.com/@bfc_yt-1?si=t9_3SllC2NoUBq2h"),
+    yt2: _pack("https://youtube.com/@adam_hub?si=TEJtKMOq-hMCNT0B"),
+    da: _pack("https://delta.filenetwork.vip/android.html"),
+    di: _pack("https://deltaexploits.gg/delta-executor-ios"),
+    s1: _pack("https://scriptblox.com/api/script/search?q="),
+    s2: _pack("https://scriptblox.com/api/script/fetch?q="),
+    px: _pack("https://api.allorigins.win/raw?url="),
+    a1: _pack("https://text.pollinations.ai/"),
+    a2: _pack("https://api.duckduckgo.com/?q="),
+    ep: _pack("1796515200000")
+  };
+
+  const _blob = _pack(_appSource);
+  const _run = new Function('_unpack', '_T', _unpack(_blob));
+  _run(_unpack, _T);
 })();
 </script>
 </body>
