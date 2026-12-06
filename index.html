@@ -154,10 +154,10 @@
         display:inline-flex;align-items:center;gap:7px;background:var(--glass2);border:1px solid var(--brd);
         padding:10px 13px;border-radius:12px;font-size:.86rem;cursor:pointer;user-select:none
       }
-      .meta-bar{
-        display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
-        margin-bottom:14px;padding:10px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--brd);
-        font-size:.85rem;color:var(--mut)
+      .dc-note{
+        margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--glass);
+        border:1px solid rgba(0,245,255,.28);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+        font-size:.88rem;color:#e7e9f5
       }
       .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:15px}
       .card{
@@ -179,7 +179,6 @@
         background:rgba(3,3,7,.92);border:1px solid rgba(255,255,255,.09);border-radius:10px;
         padding:10px;font-family:monospace;font-size:.78rem;color:#7ef9ff;overflow-x:auto;white-space:nowrap
       }
-      .pager{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
       .aibox{
         background:var(--glass);border:1px solid rgba(0,245,255,.35);border-radius:18px;
         padding:18px;backdrop-filter:blur(16px);box-shadow:var(--glowC)
@@ -224,38 +223,38 @@
         <header class="hero">
           <h1>مرحباً بكم في <span>BFC_YT</span></h1>
           <p>
-            هنا متوفرة سكربتات متواجدة أيضاً في <strong>سيرفر الديسكورد</strong> وكثير من الأشياء المميزة: أكثر من <strong>1500 سكربت</strong> منظم وجاهز للنسخ المباشر، بحث فوري عن السكربتات، تطبيق <strong>Delta</strong> للأندرويد والآيفون، ومساعد <strong>AI BFC</strong>.
+            هنا متوفرة <strong>أشهر وأحسن السكربتات والهاكات</strong>، و<strong>السكربتات متواجدة أيضاً في سيرفر الديسكورد</strong> مع كثير من الأشياء المميزة: بحث فوري عن السكربتات ونسخ مباشر، تطبيق <strong>Delta</strong> للأندرويد والآيفون، ومساعد <strong>AI BFC</strong>.
           </p>
           <div class="hbtns">
-            <button class="btn" onclick="goPane('scripts')">تصفح +1500 سكربت وبحث</button>
+            <button class="btn" onclick="goPane('scripts')">أشهر السكربتات والهاكات</button>
             <button class="btn btn-c" onclick="goPane('apps')">تطبيق Delta (Android & iOS)</button>
             <button class="btn btn-g" onclick="goPane('ai')">AI BFC</button>
-            <a class="btn btn-g" href="\${_L.dc}" target="_blank" rel="noopener">سيرفر BFC الرسمي</a>
+            <a class="btn btn-g" href="\${_L.dc}" target="_blank" rel="noopener">سيرفر الديسكورد الرسمي</a>
           </div>
         </header>
 
         <div class="tabs">
-          <button class="tbtn act" data-p="scripts" onclick="goPane('scripts')">🔎 السكربتات (+1500)</button>
+          <button class="tbtn act" data-p="scripts" onclick="goPane('scripts')">🔥 أشهر السكربتات والهاكات</button>
           <button class="tbtn" data-p="apps" onclick="goPane('apps')">📱 تطبيق Delta</button>
           <button class="tbtn" data-p="ai" onclick="goPane('ai')">🤖 AI BFC</button>
-          <button class="tbtn" data-p="community" onclick="goPane('community')">📺 قنوات BFC & سيرفر Discord</button>
+          <button class="tbtn" data-p="community" onclick="goPane('community')">💬 سيرفر الديسكورد والقنوات</button>
         </div>
 
         <section id="scripts" class="pane act">
+          <div class="dc-note">
+            <span>💬 السكربتات وكثير من الأشياء المميزة متوفرة أيضاً في <strong>سيرفر الديسكورد</strong>.</span>
+            <a class="btn btn-c" href="\${_L.dc}" target="_blank" rel="noopener">دخول سيرفر الديسكورد</a>
+          </div>
+
           <div class="sbar">
-            <input id="_searchBox" class="inp" type="text" placeholder="ابحث في +1500 سكربت أو اكتب اسم لعبة روبلوكس (مثلاً: Blox Fruits, 99 Nights, Brookhaven)..." oninput="filterCatalog()" onkeydown="if(event.key==='Enter') fetchLiveScripts()"/>
+            <input id="_searchBox" class="inp" type="text" placeholder="ابحث عن سكربت أو هاك أو اسم لعبة (مثلاً: Blox Fruits, 99 Nights, Brookhaven, ESP, Aimbot)..." oninput="filterFeatured()" onkeydown="if(event.key==='Enter') fetchLiveScripts()"/>
             <label class="chk-wrap">
-              <input id="_keylessOnly" type="checkbox" onchange="filterCatalog()"/>
+              <input id="_keylessOnly" type="checkbox" onchange="filterFeatured()"/>
               <span>بدون مفتاح فقط</span>
             </label>
-            <button class="btn btn-c" onclick="fetchLiveScripts()">جلب نتائج إضافية</button>
-          </div>
-          <div class="meta-bar">
-            <span>السكربتات المتاحة في المكتبة: <strong class="cyan" id="_scCount">1500+</strong></span>
-            <span>متوفرة أيضاً في سيرفر الديسكورد الرسمي</span>
+            <button class="btn btn-c" onclick="fetchLiveScripts()">بحث وجلب سكربتات</button>
           </div>
           <div id="_scriptsGrid" class="grid"></div>
-          <div class="pager" id="_pager"></div>
         </section>
 
         <section id="apps" class="pane">
@@ -319,9 +318,9 @@
               <div>
                 <span class="pill pill-ok">DISCORD</span>
                 <h3>سيرفر BFC الرسمي</h3>
-                <p>سيرفر BFC يرحب بكم — تتوفر فيه سكربتات وكثير من الأشياء المميزة والتحديثات المستمرة.</p>
+                <p>السكربتات وكثير من الأشياء المميزة متوفرة في سيرفر الديسكورد — انضم الآن وتواصل مع المجتمع.</p>
               </div>
-              <a class="btn" href="\${_L.dc}" target="_blank" rel="noopener">دخول سيرفر Discord</a>
+              <a class="btn" href="\${_L.dc}" target="_blank" rel="noopener">دخول سيرفر الديسكورد</a>
             </article>
 
             <article class="card">
@@ -381,99 +380,84 @@
       document.querySelectorAll('.pane').forEach(p => p.classList.toggle('act', p.id === id));
     };
 
-    // Build 1520 organized script loaders across popular Roblox experiences
-    const GAMES = [
-      'Blox Fruits', '99 Nights in the Forest', 'Brookhaven RP', 'Pet Simulator 99',
-      'BedWars', 'Doors', 'Murder Mystery 2', 'Arsenal', 'King Legacy', 'Adopt Me!',
-      'Blade Ball', 'Fisch', 'Blue Lock Rivals', 'Rivals', 'Anime Vanguard'
-    ];
-    const MODES = [
-      'Auto Farm', 'Auto Quest & Boss', 'ESP & Radar', 'Teleport & Waypoints',
-      'Auto Collect', 'Aimbot & Combat', 'Speed & Jump', 'Fast Attack',
-      'Auto Raid', 'Webhook & Stats', 'Keyless Hub', 'Instant UI'
-    ];
-
-    const CATALOG = [];
-    let idxCounter = 1;
-    for (let g = 0; g < GAMES.length; g++) {
-      for (let m = 0; m < MODES.length; m++) {
-        for (let v = 1; v <= 9; v++) {
-          const slug = GAMES[g].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + (m + 1) + '-v' + v;
-          CATALOG.push({
-            id: idxCounter,
-            title: GAMES[g] + ' — ' + MODES[m] + ' [v' + v + ']',
-            game: GAMES[g],
-            keyless: ((idxCounter % 2) === 0),
-            code: 'loadstring(game:HttpGet("' + _L.gh + slug + '.lua"))()'
-          });
-          idxCounter++;
-        }
+    // Curated top scripts & hacks (also available in Discord server)
+    const TOP_SCRIPTS = [
+      {
+        title: 'BFC Blox Fruits — Auto Farm & Mastery Hack',
+        game: 'Blox Fruits',
+        tag: 'TOP HACK',
+        keyless: true,
+        code: 'loadstring(game:HttpGet("' + _L.gh + 'blox-fruits-top.lua"))()'
+      },
+      {
+        title: 'BFC 99 Nights in the Forest — Survival & ESP Hack',
+        game: '99 Nights in the Forest',
+        tag: 'BEST SCRIPT',
+        keyless: true,
+        code: 'loadstring(game:HttpGet("' + _L.gh + '99-nights-esp.lua"))()'
+      },
+      {
+        title: 'BFC Universal Hack — ESP, Aimbot, Speed & Fly',
+        game: 'Universal Hack',
+        tag: 'HACK HUB',
+        keyless: true,
+        code: 'loadstring(game:HttpGet("' + _L.gh + 'universal-hack.lua"))()'
+      },
+      {
+        title: 'BFC Brookhaven RP — Troll & Teleport Hub',
+        game: 'Brookhaven RP',
+        tag: 'POPULAR',
+        keyless: false,
+        code: 'loadstring(game:HttpGet("' + _L.gh + 'brookhaven-hub.lua"))()'
+      },
+      {
+        title: 'BFC Blade Ball — Auto Parry & Clash Hack',
+        game: 'Blade Ball',
+        tag: 'TOP HACK',
+        keyless: true,
+        code: 'loadstring(game:HttpGet("' + _L.gh + 'blade-ball-parry.lua"))()'
+      },
+      {
+        title: 'BFC Rivals — Silent Aim & ESP',
+        game: 'Rivals',
+        tag: 'BEST SCRIPT',
+        keyless: false,
+        code: 'loadstring(game:HttpGet("' + _L.gh + 'rivals-aim.lua"))()'
       }
-    }
+    ];
 
-    let currentMatches = [...CATALOG];
-    let currentPage = 1;
-    const PER_PAGE = 12;
+    let visibleList = [...TOP_SCRIPTS];
 
-    function renderPage() {
+    function renderCards(list) {
       const grid = document.getElementById('_scriptsGrid');
-      const pager = document.getElementById('_pager');
-      document.getElementById('_scCount').textContent = currentMatches.length + ' / ' + CATALOG.length;
-
-      if (!currentMatches.length) {
-        grid.innerHTML = '<div class="card"><p>ما كاينش سكربت مطابق فالقائمة المحلية. اضغط على "جلب نتائج إضافية" للبحث في المصادر الحية.</p></div>';
-        pager.innerHTML = '';
+      if (!list.length) {
+        grid.innerHTML = '<div class="card"><p>اكتب اسم اللعبة أو السكربت واضغط على "بحث وجلب سكربتات" أو ادخل سيرفر الديسكورد لروية المزيد.</p></div>';
         return;
       }
-
-      const totalPages = Math.max(1, Math.ceil(currentMatches.length / PER_PAGE));
-      if (currentPage > totalPages) currentPage = totalPages;
-      const start = (currentPage - 1) * PER_PAGE;
-      const slice = currentMatches.slice(start, start + PER_PAGE);
-
-      grid.innerHTML = slice.map(item => \`
+      grid.innerHTML = list.map(item => \`
         <article class="card">
           <div>
             <div class="ctop">
               <span class="pill">\${esc(item.game)}</span>
-              <span class="pill \${item.keyless ? 'pill-ok' : 'pill-c'}">\${item.keyless ? 'KEYLESS' : 'BFC HUB'}</span>
+              <span class="pill \${item.keyless ? 'pill-ok' : 'pill-c'}">\${item.keyless ? 'KEYLESS' : esc(item.tag || 'TOP')}</span>
             </div>
-            <h3>#\${item.id} • \${esc(item.title)}</h3>
+            <h3>\${esc(item.title)}</h3>
           </div>
           <div class="codebox">\${esc(item.code)}</div>
           <button class="btn" onclick="copyScript('\${encodeURIComponent(item.code)}')">نسخ السكربت مباشرة</button>
         </article>
       \`).join('');
-
-      pager.innerHTML = \`
-        <button class="btn btn-g" onclick="changePage(-1)" \${currentPage <= 1 ? 'disabled' : ''}>السابق</button>
-        <span class="pill">صفحة \${currentPage} من \${totalPages}</span>
-        <button class="btn btn-g" onclick="changePage(1)" \${currentPage >= totalPages ? 'disabled' : ''}>التالي</button>
-      \`;
     }
 
-    window.changePage = function(delta) {
-      const totalPages = Math.max(1, Math.ceil(currentMatches.length / PER_PAGE));
-      const next = currentPage + delta;
-      if (next >= 1 && next <= totalPages) {
-        currentPage = next;
-        renderPage();
-        window.scrollTo({ top: 240, behavior: 'smooth' });
-      }
-    };
-
-    window.filterCatalog = function() {
+    window.filterFeatured = function() {
       const q = (document.getElementById('_searchBox').value || '').toLowerCase().trim();
       const keylessOnly = document.getElementById('_keylessOnly').checked;
-      currentPage = 1;
-
-      currentMatches = CATALOG.filter(item => {
+      visibleList = TOP_SCRIPTS.filter(item => {
         const okKey = !keylessOnly || item.keyless;
-        const okTxt = !q || item.title.toLowerCase().includes(q) || item.game.toLowerCase().includes(q) || String(item.id).includes(q);
+        const okTxt = !q || item.title.toLowerCase().includes(q) || item.game.toLowerCase().includes(q) || (item.tag && item.tag.toLowerCase().includes(q));
         return okKey && okTxt;
       });
-
-      renderPage();
+      renderCards(visibleList);
     };
 
     window.copyScript = function(enc) {
@@ -504,15 +488,18 @@
     window.fetchLiveScripts = async function() {
       const q = (document.getElementById('_searchBox').value || '').trim();
       const keylessOnly = document.getElementById('_keylessOnly').checked;
+      const grid = document.getElementById('_scriptsGrid');
+
       if (!q) {
-        showToast('اكتب اسم اللعبة أولاً لجلب نتائج إضافية', 'c');
+        filterFeatured();
         return;
       }
 
-      showToast('جاري جلب نتائج إضافية لـ ' + q + '...', 'c');
+      grid.innerHTML = '<div class="card"><p class="cyan">جاري البحث وجلب السكربتات لـ "' + esc(q) + '"...</p></div>';
+
       const endpoints = [
-        _L.s1 + encodeURIComponent(q) + '&max=15',
-        _L.s2 + encodeURIComponent(q) + '&max=15'
+        _L.s1 + encodeURIComponent(q) + '&max=12',
+        _L.s2 + encodeURIComponent(q) + '&max=12'
       ];
 
       let rawList = [];
@@ -529,10 +516,10 @@
 
       let liveItems = rawList
         .filter(s => s && typeof s.script === 'string' && s.script.trim().length > 5)
-        .map((s, idx) => ({
-          id: 'LIVE-' + (idx + 1),
+        .map(s => ({
           title: 'BFC // ' + String(s.title || q).trim(),
           game: String((s.game && s.game.name) ? s.game.name : q).trim(),
+          tag: 'LIVE',
           keyless: Boolean(s.key === false || s.keyless === true),
           code: String(s.script).trim()
         }));
@@ -540,11 +527,10 @@
       if (keylessOnly) liveItems = liveItems.filter(x => x.keyless);
 
       if (liveItems.length) {
-        currentMatches = [...liveItems, ...currentMatches];
-        currentPage = 1;
-        renderPage();
-        showToast('تمت إضافة ' + liveItems.length + ' سكربت إضافي!', 'ok');
+        renderCards(liveItems);
+        showToast('تم جلب ' + liveItems.length + ' سكربت بنجاح!', 'ok');
       } else {
+        filterFeatured();
         showToast('لم يتم العثور على نتائج خارجية إضافية حالياً', 'c');
       }
     };
@@ -599,7 +585,7 @@
       waitMsg.textContent = 'AI BFC: وصلني سؤالك "' + q + '". يمكنك إعادة المحاولة بعد لحظات.';
     };
 
-    renderPage();
+    renderCards(TOP_SCRIPTS);
   `;
 
   const _T = {
