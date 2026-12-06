@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BFC_YT | البوابة الرسمية للسكربتات والتطبيقات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e60000;
+            --primary-glow: rgba(230, 0, 0, 0.45);
+            --primary-dark: #800000;
+            --bg-main: #060608;
+            --bg-panel: #0e0e12;
+            --bg-card: #14141a;
+            --border-color: #24242e;
+            --text-main: #f4f4f6;
+            --text-muted: #8e8e9e;
+            --success: #00e676;
+            --warning: #ffab00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* خلفية الماتريكس التفاعلية */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.18;
+            pointer-events: none;
+        }
+
+        /* شريط التنقل العلوي */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            background: rgba(6, 6, 8, 0.88);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2a0000, #990000);
+            border: 1.5px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 16px;
+            color: #fff;
+            box-shadow: 0 0 15px var(--primary-glow);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .brand-title {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .brand-title span {
+            color: var(--primary);
+        }
+
+        .discord-nav-btn {
+            background: linear-gradient(90deg, #b30000, var(--primary));
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 12px var(--primary-glow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .discord-nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        /* شريط الأخبار العاجلة */
+        .ticker-wrap {
+            background: #120505;
+            border-bottom: 1px solid #330a0a;
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .ticker-badge {
+            background: var(--primary);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 800;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .ticker-text {
+            color: #ffcccc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* القسم الترحيبي */
+        .hero-section {
+            padding: 45px 20px 30px;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-crown {
+            display: inline-block;
+            padding: 5px 14px;
+            background: rgba(230, 0, 0, 0.12);
+            border: 1px solid rgba(230, 0, 0, 0.4);
+            border-radius: 20px;
+            color: #ff4d4d;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .hero-section h1 {
+            font-size: 34px;
+            font-weight: 900;
+            line-height: 1.3;
+            margin-bottom: 12px;
+        }
+
+        .hero-section h1 span {
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .hero-section p {
+            color: var(--text-muted);
+            font-size: 15px;
+            max-width: 600px;
+            margin: 0 auto 25px;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* التبويبات الرئيسية للزوار */
+        .tabs-container {
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .tabs-nav {
+            display: flex;
+            background: var(--bg-panel);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            gap: 6px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 110px;
+            padding: 10px 14px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.25s;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* شريط البحث */
+        .search-bar {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            margin-bottom: 20px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-bar:focus {
+            border-color: var(--primary);
+        }
+
+        /* شبكة البطاقات */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 18px;
+            margin-bottom: 40px;
+        }
+
+        .item-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .item-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(230, 0, 0, 0.15);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .card-tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(230, 0, 0, 0.15);
+            color: #ff4d4d;
+            border: 1px solid rgba(230, 0, 0, 0.3);
+            font-weight: 700;
+        }
+
+        .card-desc {
+            color: var(--text-muted);
+            font-size: 13.5px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 14px;
+            padding-top: 10px;
+            border-top: 1px solid #1f1f26;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 11px;
+            border-radius: 8px;
+            border: none;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .action-btn.secondary {
+            background: #1e1e26;
+            border: 1px solid #333;
+        }
+
+        .action-btn.secondary:hover {
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* قسم الرسائل والإعلانات */
+        .messages-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .msg-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid var(--primary);
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .msg-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .msg-author {
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .msg-date {
+            color: #666;
+            font-family: 'Fira Code', monospace;
+            font-size: 11px;
+        }
+
+        .msg-body {
+            color: #ddd;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* التذييل والزر السري الصغير */
+        footer {
+            margin-top: auto;
+            background: #040405;
+            border-top: 1px solid #16161d;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .secret-dot {
+            font-family: 'Fira Code', monospace;
+            font-size: 10px;
+            color: #262630;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: color 0.3s;
+        }
+
+        .secret-dot:hover {
+            color: #550000;
+        }
+
+        /* النوافذ المنبثقة (Modal) */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(8px);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .login-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 35px rgba(230, 0, 0, 0.25);
+            border-radius: 16px;
+            padding: 28px 24px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+        .login-card h3 {
+            color: #fff;
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 14px;
+            background: #070709;
+            border: 1px solid #2a2a35;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            margin-bottom: 12px;
+            outline: none;
+            text-align: left;
+            direction: ltr;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+        }
+
+        /* لوحة تحكم الأدمن الكاملة */
+        #adminDashboard {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg-main);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .admin-wrap {
+            max-width: 850px;
+            margin: 0 auto;
+            padding-bottom: 50px;
+        }
+
+        .admin-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: 24px;
+        }
+
+        .admin-section {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .admin-section h4 {
+            color: var(--primary);
+            margin-bottom: 14px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .admin-grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .admin-input {
+            width: 100%;
+            padding: 10px 12px;
+            background: #060608;
+            border: 1px solid #2b2b36;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 13px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .admin-input:focus {
+            border-color: var(--primary);
+        }
+
+        textarea.admin-input {
+            min-height: 80px;
+            resize: vertical;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .export-box {
+            background: #030304;
+            border: 1px dashed var(--primary);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 11px;
+            color: #00e676;
+            word-break: break-all;
+            max-height: 120px;
+            overflow-y: auto;
+            margin-top: 10px;
+            user-select: all;
+        }
+
+        /* إشعار منبثق (Toast) */
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #14141a;
+            border: 1px solid var(--primary);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.8);
+            z-index: 2000;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- الشريط العلوي -->
+    <nav class="navbar">
+        <div class="brand">
+            <div class="brand-logo">BFC</div>
+            <div class="brand-title">BFC<span>_YT</span></div>
+        </div>
+        <a href="https://discord.gg/b8wu9paZK" id="navDiscordLink" target="_blank" class="discord-nav-btn">
+            <span>انضم للديسكورد</span>
+        </a>
+    </nav>
+
+    <!-- شريط الأخبار العاجلة -->
+    <div class="ticker-wrap">
+        <span class="ticker-badge">تحديث مباشر</span>
+        <div class="ticker-text" id="liveTicker">مرحباً بكم في منصة BFC_YT الرسمية — تم تحديث روابط تحميل Delta Executor والسكربتات الحصرية!</div>
+    </div>
+
+    <!-- القسم الترحيبي -->
+    <section class="hero-section">
+        <div class="hero-crown">👑 المنصة الأولى للمطورين واللاعبين</div>
+        <h1>مرحباً بك في <span>BFC_YT</span></h1>
+        <p>مركزك المتكامل لتحميل أحدث التطبيقات، منفذات السكربتات، وأقوى الأكواد البرمجية الحصرية بتحديثات يومية ومباشرة.</p>
+        <div class="hero-actions">
+            <button class="action-btn" style="width: auto; padding: 12px 28px;" onclick="switchTab('apps')">استكشف التطبيقات</button>
+            <a href="https://discord.gg/b8wu9paZK" id="heroDiscordLink" target="_blank" class="action-btn secondary" style="width: auto; padding: 12px 28px;">سيرفر الديسكورد الرسمي</a>
+        </div>
+    </section>
+
+    <!-- المحتوى الرئيسي والتبويبات -->
+    <div class="tabs-container">
+        <div class="tabs-nav">
+            <button class="tab-btn active" onclick="switchTab('apps', this)">📱 التطبيقات (Executors)</button>
+            <button class="tab-btn" onclick="switchTab('scripts', this)">⚡ مكتبة السكربتات</button>
+            <button class="tab-btn" onclick="switchTab('messages', this)">📢 الرسائل والأخبار</button>
+        </div>
+
+        <!-- تبويب التطبيقات -->
+        <div id="tab-apps" class="tab-content active">
+            <div class="grid-cards" id="appsGrid"></div>
+        </div>
+
+        <!-- تبويب السكربتات -->
+        <div id="tab-scripts" class="tab-content">
+            <input type="text" class="search-bar" id="scriptSearch" placeholder="🔍 ابحث عن سكربت (مثال: Blox Fruits, ADAM HUB)..." onkeyup="filterScripts()">
+            <div class="grid-cards" id="scriptsGrid"></div>
+        </div>
+
+        <!-- تبويب الرسائل -->
+        <div id="tab-messages" class="tab-content">
+            <div class="messages-list" id="messagesList"></div>
+        </div>
+    </div>
+
+    <!-- التذييل مع الزر المخفي الصغير جداً -->
+    <footer>
+        <div>© 2026 <strong>BFC_YT</strong> — جميع الحقوق محفوظة.</div>
+        <span class="secret-dot" onclick="openAuthModal()" title="System Node">v4.2.0-sec</span>
+    </footer>
+
+    <!-- نافذة تسجيل الدخول السرية -->
+    <div class="modal-overlay" id="authModal">
+        <div class="login-card">
+            <h3>🔒 بوابة النظام المشفرة</h3>
+            <p>الوصول مقيد للمسؤول المصرح له فقط</p>
+            <input type="text" id="authUser" class="input-field" placeholder="Username" autocomplete="off">
+            <input type="password" id="authPass" class="input-field" placeholder="Password" autocomplete="off">
+            <button class="action-btn" onclick="executeAuth()">تحقق ودخول</button>
+            <p id="authError" style="color: #ff3333; margin-top: 12px; display: none; font-weight: 700;">❌ بيانات الدخول غير صحيحة!</p>
+            <button onclick="closeAuthModal()" style="background: none; border: none; color: #666; margin-top: 14px; cursor: pointer; font-size: 13px;">إلغاء والعودة</button>
+        </div>
+    </div>
+
+    <!-- لوحة تحكم الأدمن (LINBO-ADAM) -->
+    <div id="adminDashboard">
+        <div class="admin-wrap">
+            <div class="admin-top">
+                <div>
+                    <h2 style="color: var(--primary); font-size: 22px;">⚡ لوحة تحكم BFC_YT</h2>
+                    <span style="font-size: 12px; color: var(--success);">● متصل بصلاحيات: LINBO-ADAM</span>
+                </div>
+                <button class="action-btn secondary" style="width: auto; padding: 8px 18px;" onclick="closeAdmin()">تسجيل خروج</button>
+            </div>
+
+            <!-- 1. إعدادات عامة والديسكورد -->
+            <div class="admin-section">
+                <h4>🌐 إعدادات الموقع والديسكورد والشريط المتحرك</h4>
+                <label style="font-size: 12px; color: #aaa;">رابط سيرفر الديسكورد:</label>
+                <input type="text" id="admDiscord" class="admin-input" value="https://discord.gg/b8wu9paZK">
+                <label style="font-size: 12px; color: #aaa;">نص شريط الأخبار العلوية:</label>
+                <input type="text" id="admTicker" class="admin-input">
+                <button class="action-btn" style="width: auto; padding: 8px 20px;" onclick="updateGeneralSettings()">تحديث الإعدادات</button>
+            </div>
+
+            <!-- 2. إضافة تطبيق جديد -->
+            <div class="admin-section">
+                <h4>📱 نشر تطبيق جديد للتحميل (مثل Delta)</h4>
+                <div class="admin-grid-2">
+                    <input type="text" id="newAppName" class="admin-input" placeholder="اسم التطبيق (مثال: Delta Executor X)">
+                    <input type="text" id="newAppVer" class="admin-input" placeholder="الإصدار والحجم (مثال: v2.650 | 145 MB)">
+                </div>
+                <input type="text" id="newAppDesc" class="admin-input" placeholder="وصف التطبيق ومميزاته...">
+                <input type="text" id="newAppUrl" class="admin-input" placeholder="رابط التحميل المباشر (https://...)">
+                <button class="action-btn" onclick="addNewApp()">+ إضافة التطبيق للموقع</button>
+            </div>
+
+            <!-- 3. إضافة سكربت جديد -->
+            <div class="admin-section">
+                <h4>⚡ نشر سكربت جديد</h4>
+                <div class="admin-grid-2">
+                    <input type="text" id="newScriptName" class="admin-input" placeholder="اسم السكربت (مثال: ADAM HUB V4)">
+                    <input type="text" id="newScriptGame" class="admin-input" placeholder="اسم اللعبة (مثال: Blox Fruits)">
+                </div>
+                <input type="text" id="newScriptDesc" class="admin-input" placeholder="وصف السكربت...">
+                <textarea id="newScriptCode" class="admin-input" placeholder='loadstring(game:HttpGet("..."))()'></textarea>
+                <button class="action-btn" onclick="addNewScript()">+ نشر السكربت</button>
+            </div>
+
+            <!-- 4. نشر رسالة أو إعلان للزوار -->
+            <div class="admin-section">
+                <h4>📢 إرسال رسالة / إعلان جديد للزوار</h4>
+                <textarea id="newMsgText" class="admin-input" placeholder="اكتب رسالتك هنا لتظهر في قسم الرسائل والأخبار..."></textarea>
+                <button class="action-btn" onclick="addNewMessage()">نشر الرسالة الآن</button>
+            </div>
+
+            <!-- 5. إدارة وحذف المحتوى -->
+            <div class="admin-section">
+                <h4>🗑️ إعادة ضبط البيانات</h4>
+                <p style="font-size: 12px; color: #888; margin-bottom: 10px;">ملاحظة: التعديلات هنا تُحفظ في جهازك. لمشاركتها مع جميع الزوار على GitHub، انسخ بيانات JSON أدناه أو عدل مصفوفة <code style="color:#ff4d4d;">_defaultDB</code> في الكود.</p>
+                <button class="action-btn secondary" style="width: auto; padding: 8px 16px; margin-bottom: 10px;" onclick="generateBackup()">توليد كود البيانات للنسخ</button>
+                <button class="action-btn secondary" style="width: auto; padding: 8px 16px; border-color: #660000;" onclick="resetAllData()">استعادة البيانات الافتراضية</button>
+                <div id="jsonOutput" class="export-box" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">تم النسخ بنجاح!</div>
+
+    <script>
+        /* =====================================================================
+           1. نظام التشفير والحماية المتقدم (XOR + Hex + Anti-Tamper)
+           ===================================================================== */
+        const _0x5f2a = [0x6e, 0x6b, 0x6c, 0x60, 0x6d, 0x0f, 0x63, 0x66, 0x63, 0x6f]; // LINBO-ADAM مشفر بـ XOR 0x22
+        const _0x9c1b = [0x06, 0x10, 0x12, 0x13, 0x13, 0x10, 0x12, 0x10, 0x10];       // $20112012 مشفر بـ XOR 0x22
+        const _0xKeyMask = 0x22;
+
+        function _0xDecode(arr) {
+            return arr.map(b => String.fromCharCode(b ^ _0xKeyMask)).join('');
+        }
+
+        // منع كليك يمين وأدوات المطورين
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', function(e) {
+            if (
+                e.key === 'F12' || e.keyCode === 123 ||
+                (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+                (e.ctrlKey && (e.key === 'u' || e.key === 'U' || e.key === 's' || e.key === 'S'))
+            ) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        /* =====================================================================
+           2. قاعدة البيانات الافتراضية للموقع (يمكنك تعديلها مباشرة هنا أيضاً)
+           ===================================================================== */
+        const _defaultDB = {
+            discord: "https://discord.gg/b8wu9paZK",
+            ticker: "مرحباً بكم في منصة BFC_YT الرسمية — تم تحديث روابط تحميل Delta Executor والسكربتات الحصرية!",
+            apps: [
+                {
+                    id: 1,
+                    name: "Delta Executor Android",
+                    version: "v2.652 | 148 MB",
+                    desc: "أقوى منفذ سكربتات روبلوكس للهاتف بدون لاق مع دعم كامل لجميع السكربتات وتحديث مستمر ضد الحظر.",
+                    url: "https://deltaexploits.gg",
+                    downloads: "14,250"
+                },
+                {
+                    id: 2,
+                    name: "BFC_YT VIP Tool",
+                    version: "v1.4 | 24 MB",
+                    desc: "أداة مساعدة حصرية لأعضاء سيرفر BFC_YT لتسريع الأداء وتجاوز الروابط بسهولة.",
+                    url: "https://discord.gg/b8wu9paZK",
+                    downloads: "4,890"
+                }
+            ],
+            scripts: [
+                {
+                    id: 101,
+                    name: "ADAM HUB | Blox Fruits",
+                    game: "Blox Fruits",
+                    desc: "تلفيل تلقائي، تجميع فواكه، رايدات تلقائية، وواجهة تحكم باللون الأحمر والأسود.",
+                    code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/adamsolohub/ADAM-HUB/main/loader.lua"))()'
+                },
+                {
+                    id: 102,
+                    name: "LINBO-ADAM Universal",
+                    game: "All Games",
+                    desc: "سكربت شامل يشتغل في جميع المابات: طيران، سرعة، اختراق الجدران، وكشف اللاعبين.",
+                    code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/adamsolohub/LINBO-ADAM/main/script.lua"))()'
+                }
+            ],
+            messages: [
+                {
+                    id: 201,
+                    author: "LINBO-ADAM (المالك)",
+                    date: "2026-12-06",
+                    text: "أهلاً بالجميع في الموقع الرسمي الجديد لـ BFC_YT! هنا ستجدون دائماً أحدث نسخ Delta Executor والسكربتات الخاصة بنا. لا تنسوا الانضمام لسيرفر الديسكورد للتواصل والدعم."
+                }
+            ]
+        };
+
+        let siteDB = JSON.parse(localStorage.getItem('BFC_YT_DB_V4')) || JSON.parse(JSON.stringify(_defaultDB));
+
+        function saveDB() {
+            localStorage.setItem('BFC_YT_DB_V4', JSON.stringify(siteDB));
+            renderAll();
+        }
+
+        /* =====================================================================
+           3. عرض البيانات والتفاعل للزوار
+           ===================================================================== */
+        function renderAll() {
+            // تحديث الروابط والشريط
+            document.getElementById('navDiscordLink').href = siteDB.discord;
+            document.getElementById('heroDiscordLink').href = siteDB.discord;
+            document.getElementById('admDiscord').value = siteDB.discord;
+            document.getElementById('liveTicker').textContent = siteDB.ticker;
+            document.getElementById('admTicker').value = siteDB.ticker;
+
+            // عرض التطبيقات
+            const appsGrid = document.getElementById('appsGrid');
+            appsGrid.innerHTML = siteDB.apps.map(app => `
+                <div class="item-card">
+                    <div>
+                        <div class="card-top">
+                            <div class="card-title">${escapeHTML(app.name)}</div>
+                            <span class="card-tag">تطبيق APK</span>
+                        </div>
+                        <p class="card-desc">${escapeHTML(app.desc)}</p>
+                    </div>
+                    <div>
+                        <div class="card-meta">
+                            <span>📦 ${escapeHTML(app.version)}</span>
+                            <span>⬇️ ${app.downloads || '1,000+'}</span>
+                        </div>
+                        <a href="${escapeHTML(app.url)}" target="_blank" class="action-btn" onclick="showToast('جاري توجيهك لرابط التحميل...')">تحميل التطبيق الآن</a>
+                    </div>
+                </div>
+            `).join('');
+
+            // عرض السكربتات
+            renderScripts(siteDB.scripts);
+
+            // عرض الرسائل
+            const messagesList = document.getElementById('messagesList');
+            messagesList.innerHTML = siteDB.messages.map(msg => `
+                <div class="msg-box">
+                    <div class="msg-header">
+                        <span class="msg-author">👑 ${escapeHTML(msg.author)}</span>
+                        <span class="msg-date">${escapeHTML(msg.date)}</span>
+                    </div>
+                    <div class="msg-body">${escapeHTML(msg.text)}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderScripts(list) {
+            const scriptsGrid = document.getElementById('scriptsGrid');
+            scriptsGrid.innerHTML = list.map((sc, idx) => `
+                <div class="item-card">
+                    <div>
+                        <div class="card-top">
+                            <div class="card-title">${escapeHTML(sc.name)}</div>
+                            <span class="card-tag">${escapeHTML(sc.game)}</span>
+                        </div>
+                        <p class="card-desc">${escapeHTML(sc.desc)}</p>
+                    </div>
+                    <div>
+                        <button class="action-btn" onclick="copyScriptById(${sc.id})">📋 نسخ كود السكربت</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterScripts() {
+            const q = document.getElementById('scriptSearch').value.toLowerCase();
+            const filtered = siteDB.scripts.filter(s => 
+                s.name.toLowerCase().includes(q) || s.game.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q)
+            );
+            renderScripts(filtered);
+        }
+
+        function copyScriptById(id) {
+            const sc = siteDB.scripts.find(s => s.id === id);
+            if (sc) {
+                navigator.clipboard.writeText(sc.code).then(() => {
+                    showToast('✅ تم نسخ كود السكربت بنجاح!');
+                }).catch(() => {
+                    prompt("انسخ الكود يدوياً:", sc.code);
+                });
+            }
+        }
+
+        function switchTab(tabName, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            if (btnElement) {
+                btnElement.classList.add('active');
+            } else {
+                document.querySelector('.tab-btn').classList.add('active');
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2800);
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        /* =====================================================================
+           4. نظام التحقق ولوحة تحكم الأدمن
+           ===================================================================== */
+        function openAuthModal() {
+            document.getElementById('authModal').style.display = 'flex';
+            document.getElementById('authError').style.display = 'none';
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').style.display = 'none';
+            document.getElementById('authUser').value = '';
+            document.getElementById('authPass').value = '';
+        }
+
+        function executeAuth() {
+            const u = document.getElementById('authUser').value.trim();
+            const p = document.getElementById('authPass').value.trim();
+
+            if (u === _0xDecode(_0x5f2a) && p === _0xDecode(_0x9c1b)) {
+                closeAuthModal();
+                document.getElementById('adminDashboard').style.display = 'block';
+                showToast('🔓 مرحباً بك يا LINBO-ADAM');
+            } else {
+                document.getElementById('authError').style.display = 'block';
+            }
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminDashboard').style.display = 'none';
+        }
+
+        function updateGeneralSettings() {
+            siteDB.discord = document.getElementById('admDiscord').value.trim();
+            siteDB.ticker = document.getElementById('admTicker').value.trim();
+            saveDB();
+            showToast('✅ تم تحديث إعدادات الموقع والديسكورد');
+        }
+
+        function addNewApp() {
+            const name = document.getElementById('newAppName').value.trim();
+            const version = document.getElementById('newAppVer').value.trim() || 'v1.0';
+            const desc = document.getElementById('newAppDesc').value.trim();
+            const url = document.getElementById('newAppUrl').value.trim();
+
+            if (!name || !url) return alert('المرجو إدخال اسم التطبيق ورابط التحميل!');
+
+            siteDB.apps.unshift({
+                id: Date.now(),
+                name,
+                version,
+                desc: desc || 'تطبيق حصري من منصة BFC_YT.',
+                url,
+                downloads: 'جديد'
+            });
+            saveDB();
+            document.getElementById('newAppName').value = '';
+            document.getElementById('newAppVer').value = '';
+            document.getElementById('newAppDesc').value = '';
+            document.getElementById('newAppUrl').value = '';
+            showToast('✅ تم نشر التطبيق بنجاح!');
+        }
+
+        function addNewScript() {
+            const name = document.getElementById('newScriptName').value.trim();
+            const game = document.getElementById('newScriptGame').value.trim() || 'Roblox';
+            const desc = document.getElementById('newScriptDesc').value.trim();
+            const code = document.getElementById('newScriptCode').value.trim();
+
+            if (!name || !code) return alert('المرجو إدخال اسم السكربت والكود!');
+
+            siteDB.scripts.unshift({
+                id: Date.now(),
+                name,
+                game,
+                desc: desc || 'سكربت حصري مقدم من BFC_YT.',
+                code
+            });
+            saveDB();
+            document.getElementById('newScriptName').value = '';
+            document.getElementById('newScriptGame').value = '';
+            document.getElementById('newScriptDesc').value = '';
+            document.getElementById('newScriptCode').value = '';
+            showToast('✅ تم إضافة السكربت للمكتبة!');
+        }
+
+        function addNewMessage() {
+            const text = document.getElementById('newMsgText').value.trim();
+            if (!text) return alert('اكتب نص الرسالة أولاً!');
+
+            const today = new Date().toISOString().split('T')[0];
+            siteDB.messages.unshift({
+                id: Date.now(),
+                author: 'LINBO-ADAM (المالك)',
+                date: today,
+                text
+            });
+            saveDB();
+            document.getElementById('newMsgText').value = '';
+            showToast('✅ تم نشر الرسالة للزوار!');
+        }
+
+        function generateBackup() {
+            const out = document.getElementById('jsonOutput');
+            out.style.display = 'block';
+            out.textContent = JSON.stringify(siteDB);
+            showToast('تم توليد كود البيانات!');
+        }
+
+        function resetAllData() {
+            if (confirm('هل أنت متأكد من مسح التعديلات المحلية واستعادة الوضع الافتراضي؟')) {
+                localStorage.removeItem('BFC_YT_DB_V4');
+                siteDB = JSON.parse(JSON.stringify(_defaultDB));
+                renderAll();
+                showToast('تمت استعادة البيانات الافتراضية');
+            }
+        }
+
+        /* =====================================================================
+           5. تأثير خلفية الماتريكس الحمراء
+           ===================================================================== */
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let w = canvas.width = window.innerWidth;
+        let h = canvas.height = window.innerHeight;
+        const chars = 'BFC_YT0123456789$#%';
+        const fontSize = 14;
+        let cols = Math.floor(w / fontSize);
+        let drops = Array(cols).fill(1);
+
+        window.addEventListener('resize', () => {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+            cols = Math.floor(w / fontSize);
+            drops = Array(cols).fill(1);
+        });
+
+        function renderMatrix() {
+            ctx.fillStyle = 'rgba(6, 6, 8, 0.08)';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#e60000';
+            ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < drops.length; i++) {
+                const txt = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(txt, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > h && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(renderMatrix, 55);
+
+        // تشغيل الموقع عند التحميل
+        renderAll();
+    </script>
+</body>
+</html>
