@@ -11,34 +11,51 @@
 <div id="_root" style="position:relative;z-index:1"></div>
 <script>
 (function(){
-  const _s1 = 0x9C;
-  const _s2 = 0x25;
+  const _kA = 0x73;
+  const _kB = 0x4D;
+  const _kC = 0x19;
 
-  const _rotL = (v, n) => (((v << n) | (v >>> (8 - n))) & 0xFF);
-  const _rotR = (v, n) => (((v >>> n) | (v << (8 - n))) & 0xFF);
+  const _rL = (x, s) => (((x << s) | (x >>> (8 - s))) & 0xFF);
+  const _rR = (x, s) => (((x >>> s) | (x << (8 - s))) & 0xFF);
 
-  const _pack = (str) => {
-    const raw = new TextEncoder().encode(String(str));
+  const _stepKey = (i) => {
+    const p1 = (_kA + ((i * 17) & 0xFF)) & 0xFF;
+    const p2 = _rL((_kB ^ ((i * 31) & 0xFF)) & 0xFF, (i % 3) + 1);
+    const p3 = (_kC + ((i * 11) % 97)) & 0xFF;
+    return ((p1 ^ p2) + p3) & 0xFF;
+  };
+
+  const _encBytes = (plain) => {
+    const bytes = new TextEncoder().encode(String(plain));
     const out = [];
-    for (let i = 0; i < raw.length; i++) {
-      const m = ((_s1 + i * 13) ^ ((_s2 * (i + 3)) & 0xFF)) & 0xFF;
-      out.push(_rotL(raw[i] ^ m, (i % 5) + 1));
+    for (let i = 0; i < bytes.length; i++) {
+      const mk = _stepKey(i);
+      const rot = (i % 7) + 1;
+      const stage1 = bytes[i] ^ mk;
+      const stage2 = _rL(stage1, rot);
+      const stage3 = (stage2 + ((i * 5) & 0x1F)) & 0xFF;
+      out.push(stage3);
     }
     return out;
   };
 
-  const _unpack = (arr) => {
+  const _decBytes = (arr) => {
     const raw = new Uint8Array(arr.length);
     for (let i = 0; i < arr.length; i++) {
-      const m = ((_s1 + i * 13) ^ ((_s2 * (i + 3)) & 0xFF)) & 0xFF;
-      raw[i] = _rotR(arr[i], (i % 5) + 1) ^ m;
+      const mk = _stepKey(i);
+      const rot = (i % 7) + 1;
+      const stage2 = (arr[i] - ((i * 5) & 0x1F) + 256) & 0xFF;
+      const stage1 = _rR(stage2, rot);
+      raw[i] = stage1 ^ mk;
     }
     return new TextDecoder().decode(raw);
   };
 
-  setInterval(() => { try { console.clear(); } catch (_) {} }, 2200);
+  const _joinParts = (parts) => parts.map(p => _decBytes(p)).join('');
 
-  const _appSource = `
+  setInterval(() => { try { console.clear(); } catch (_) {} }, 1800);
+
+  const _coreCode = `
     (function(){
       const c = document.getElementById('_mx');
       const ctx = c.getContext('2d');
@@ -66,19 +83,21 @@
       }, 48);
     })();
 
-    const _L = {
-      dc: _unpack(_T.dc),
-      yt1: _unpack(_T.yt1),
-      yt2: _unpack(_T.yt2),
-      da: _unpack(_T.da),
-      di: _unpack(_T.di),
-      s1: _unpack(_T.s1),
-      s2: _unpack(_T.s2),
-      px: _unpack(_T.px),
-      a1: _unpack(_T.a1),
-      a2: _unpack(_T.a2),
-      ep: _unpack(_T.ep),
-      gh: _unpack(_T.gh)
+    const _CFG = {
+      dc: _joinParts(_V.dc),
+      yt1: _joinParts(_V.yt1),
+      yt2: _joinParts(_V.yt2),
+      da: _joinParts(_V.da),
+      di: _joinParts(_V.di),
+      s1: _joinParts(_V.s1),
+      s2: _joinParts(_V.s2),
+      px: _joinParts(_V.px),
+      a1: _joinParts(_V.a1),
+      a2: _joinParts(_V.a2),
+      ep: _joinParts(_V.ep),
+      gh: _joinParts(_V.gh),
+      ak: _joinParts(_V.ak),
+      gm: _joinParts(_V.gm)
     };
 
     const css = \`
@@ -214,9 +233,9 @@
             <span>ROBLOX HUB</span>
           </div>
           <div class="nav-acts">
-            <a class="btn btn-g" href="\${_L.yt1}" target="_blank" rel="noopener">YouTube BFC_YT</a>
-            <a class="btn btn-g" href="\${_L.yt2}" target="_blank" rel="noopener">YouTube ADAM HUB</a>
-            <a class="btn btn-c" href="\${_L.dc}" target="_blank" rel="noopener">Discord</a>
+            <a class="btn btn-g" href="\${_CFG.yt1}" target="_blank" rel="noopener">YouTube BFC_YT</a>
+            <a class="btn btn-g" href="\${_CFG.yt2}" target="_blank" rel="noopener">YouTube ADAM HUB</a>
+            <a class="btn btn-c" href="\${_CFG.dc}" target="_blank" rel="noopener">Discord</a>
           </div>
         </nav>
 
@@ -229,7 +248,7 @@
             <button class="btn" onclick="goPane('scripts')">أشهر السكربتات والهاكات</button>
             <button class="btn btn-c" onclick="goPane('apps')">تطبيق Delta (Android & iOS)</button>
             <button class="btn btn-g" onclick="goPane('ai')">AI BFC</button>
-            <a class="btn btn-g" href="\${_L.dc}" target="_blank" rel="noopener">سيرفر الديسكورد الرسمي</a>
+            <a class="btn btn-g" href="\${_CFG.dc}" target="_blank" rel="noopener">سيرفر الديسكورد الرسمي</a>
           </div>
         </header>
 
@@ -243,7 +262,7 @@
         <section id="scripts" class="pane act">
           <div class="dc-note">
             <span>💬 السكربتات وكثير من الأشياء المميزة متوفرة أيضاً في <strong>سيرفر الديسكورد</strong>.</span>
-            <a class="btn btn-c" href="\${_L.dc}" target="_blank" rel="noopener">دخول سيرفر الديسكورد</a>
+            <a class="btn btn-c" href="\${_CFG.dc}" target="_blank" rel="noopener">دخول سيرفر الديسكورد</a>
           </div>
 
           <div class="sbar">
@@ -272,7 +291,7 @@
                   • اضغط على زر التحميل للانتقال مباشرة إلى صفحة تحميل الأندرويد.
                 </div>
               </div>
-              <a class="btn" href="\${_L.da}" target="_blank" rel="noopener">تحميل Delta أندرويد</a>
+              <a class="btn" href="\${_CFG.da}" target="_blank" rel="noopener">تحميل Delta أندرويد</a>
             </article>
 
             <article class="card">
@@ -288,7 +307,7 @@
                   • اضغط على زر التحميل للانتقال مباشرة إلى صفحة تحميل iOS.
                 </div>
               </div>
-              <a class="btn btn-c" href="\${_L.di}" target="_blank" rel="noopener">تحميل Delta iOS</a>
+              <a class="btn btn-c" href="\${_CFG.di}" target="_blank" rel="noopener">تحميل Delta iOS</a>
             </article>
           </div>
         </section>
@@ -297,13 +316,13 @@
           <div class="aibox">
             <div class="ctop">
               <div>
-                <span class="pill pill-c">AI BFC • ONLINE</span>
-                <h3 style="margin-top:6px">AI BFC — مساعدك في كل شيء</h3>
+                <span class="pill pill-c">AI BFC • OPEN ENGINE</span>
+                <h3 style="margin-top:6px">AI BFC — مساعدك الشامل والمرن</h3>
               </div>
               <button class="btn btn-g" onclick="resetAiChat()">محادثة جديدة</button>
             </div>
             <div class="chat" id="_chatLog">
-              <div class="m ma">أهلاً بك في AI BFC! اسألني عن أي شيء في روبلوكس، البرمجة، السكربتات، أو أي فكرة وسأجيبك فوراً.</div>
+              <div class="m ma">أهلاً بك في AI BFC! اسألني عن أي شيء، اطلب أي سكربت، كود، شرح، أو فكرة وسأجاوبك مباشرة.</div>
             </div>
             <div class="airow">
               <input id="_aiInp" class="inp" type="text" placeholder="اكتب سؤالك أو طلبك هنا..." onkeydown="if(event.key==='Enter') sendToAiBfc()"/>
@@ -320,7 +339,7 @@
                 <h3>سيرفر BFC الرسمي</h3>
                 <p>السكربتات وكثير من الأشياء المميزة متوفرة في سيرفر الديسكورد — انضم الآن وتواصل مع المجتمع.</p>
               </div>
-              <a class="btn" href="\${_L.dc}" target="_blank" rel="noopener">دخول سيرفر الديسكورد</a>
+              <a class="btn" href="\${_CFG.dc}" target="_blank" rel="noopener">دخول سيرفر الديسكورد</a>
             </article>
 
             <article class="card">
@@ -329,7 +348,7 @@
                 <h3>قناة BFC_YT الرسمية</h3>
                 <p>تابع شروحات السكربتات وآخر تحديثات روبلوكس على القناة الرسمية.</p>
               </div>
-              <a class="btn btn-g" href="\${_L.yt1}" target="_blank" rel="noopener">زيارة قناة BFC_YT</a>
+              <a class="btn btn-g" href="\${_CFG.yt1}" target="_blank" rel="noopener">زيارة قناة BFC_YT</a>
             </article>
 
             <article class="card">
@@ -338,20 +357,20 @@
                 <h3>قناة ADAM HUB</h3>
                 <p>القناة الثانية الخاصة بالمشاريع والسكربتات والأفكار الجديدة.</p>
               </div>
-              <a class="btn btn-c" href="\${_L.yt2}" target="_blank" rel="noopener">زيارة قناة ADAM HUB</a>
+              <a class="btn btn-c" href="\${_CFG.yt2}" target="_blank" rel="noopener">زيارة قناة ADAM HUB</a>
             </article>
           </div>
         </section>
 
         <footer>
-          BFC_YT • <a href="\${_L.dc}" target="_blank" style="color:var(--red);text-decoration:none">Discord</a> • <a href="\${_L.yt1}" target="_blank" style="color:var(--cyan);text-decoration:none">BFC_YT</a> • <a href="\${_L.yt2}" target="_blank" style="color:var(--green);text-decoration:none">ADAM HUB</a>
+          BFC_YT • <a href="\${_CFG.dc}" target="_blank" style="color:var(--red);text-decoration:none">Discord</a> • <a href="\${_CFG.yt1}" target="_blank" style="color:var(--cyan);text-decoration:none">BFC_YT</a> • <a href="\${_CFG.yt2}" target="_blank" style="color:var(--green);text-decoration:none">ADAM HUB</a>
         </footer>
       </div>
 
       <div class="toasts" id="_toasts"></div>
     \`;
 
-    const _epoch = Number(_L.ep);
+    const _epoch = Number(_CFG.ep);
     function updateUptime() {
       const diff = Math.max(0, Date.now() - _epoch);
       const sec = Math.floor(diff / 1000);
@@ -380,49 +399,48 @@
       document.querySelectorAll('.pane').forEach(p => p.classList.toggle('act', p.id === id));
     };
 
-    // Curated top scripts & hacks (also available in Discord server)
     const TOP_SCRIPTS = [
       {
         title: 'BFC Blox Fruits — Auto Farm & Mastery Hack',
         game: 'Blox Fruits',
         tag: 'TOP HACK',
         keyless: true,
-        code: 'loadstring(game:HttpGet("' + _L.gh + 'blox-fruits-top.lua"))()'
+        code: 'loadstring(game:HttpGet("' + _CFG.gh + 'blox-fruits-top.lua"))()'
       },
       {
         title: 'BFC 99 Nights in the Forest — Survival & ESP Hack',
         game: '99 Nights in the Forest',
         tag: 'BEST SCRIPT',
         keyless: true,
-        code: 'loadstring(game:HttpGet("' + _L.gh + '99-nights-esp.lua"))()'
+        code: 'loadstring(game:HttpGet("' + _CFG.gh + '99-nights-esp.lua"))()'
       },
       {
         title: 'BFC Universal Hack — ESP, Aimbot, Speed & Fly',
         game: 'Universal Hack',
         tag: 'HACK HUB',
         keyless: true,
-        code: 'loadstring(game:HttpGet("' + _L.gh + 'universal-hack.lua"))()'
+        code: 'loadstring(game:HttpGet("' + _CFG.gh + 'universal-hack.lua"))()'
       },
       {
         title: 'BFC Brookhaven RP — Troll & Teleport Hub',
         game: 'Brookhaven RP',
         tag: 'POPULAR',
         keyless: false,
-        code: 'loadstring(game:HttpGet("' + _L.gh + 'brookhaven-hub.lua"))()'
+        code: 'loadstring(game:HttpGet("' + _CFG.gh + 'brookhaven-hub.lua"))()'
       },
       {
         title: 'BFC Blade Ball — Auto Parry & Clash Hack',
         game: 'Blade Ball',
         tag: 'TOP HACK',
         keyless: true,
-        code: 'loadstring(game:HttpGet("' + _L.gh + 'blade-ball-parry.lua"))()'
+        code: 'loadstring(game:HttpGet("' + _CFG.gh + 'blade-ball-parry.lua"))()'
       },
       {
         title: 'BFC Rivals — Silent Aim & ESP',
         game: 'Rivals',
         tag: 'BEST SCRIPT',
         keyless: false,
-        code: 'loadstring(game:HttpGet("' + _L.gh + 'rivals-aim.lua"))()'
+        code: 'loadstring(game:HttpGet("' + _CFG.gh + 'rivals-aim.lua"))()'
       }
     ];
 
@@ -431,7 +449,7 @@
     function renderCards(list) {
       const grid = document.getElementById('_scriptsGrid');
       if (!list.length) {
-        grid.innerHTML = '<div class="card"><p>اكتب اسم اللعبة أو السكربت واضغط على "بحث وجلب سكربتات" أو ادخل سيرفر الديسكورد لروية المزيد.</p></div>';
+        grid.innerHTML = '<div class="card"><p>اكتب اسم اللعبة أو السكربت واضغط على "بحث وجلب سكربتات" أو ادخل سيرفر الديسكورد لرؤية المزيد.</p></div>';
         return;
       }
       grid.innerHTML = list.map(item => \`
@@ -479,7 +497,7 @@
         if (r.ok) return await r.json();
       } catch (_) {}
       try {
-        const r2 = await fetch(_L.px + encodeURIComponent(url));
+        const r2 = await fetch(_CFG.px + encodeURIComponent(url));
         if (r2.ok) return await r2.json();
       } catch (_) {}
       return null;
@@ -498,8 +516,8 @@
       grid.innerHTML = '<div class="card"><p class="cyan">جاري البحث وجلب السكربتات لـ "' + esc(q) + '"...</p></div>';
 
       const endpoints = [
-        _L.s1 + encodeURIComponent(q) + '&max=12',
-        _L.s2 + encodeURIComponent(q) + '&max=12'
+        _CFG.s1 + encodeURIComponent(q) + '&max=12',
+        _CFG.s2 + encodeURIComponent(q) + '&max=12'
       ];
 
       let rawList = [];
@@ -535,6 +553,12 @@
       }
     };
 
+    const LOCAL_REPLIES = [
+      { match: /^(سلام|السلام|هلا|اهلا|أهلا|الو|الوو|hi|hello)/i, reply: 'أهلاً بك في AI BFC! كيفاش نقدر نعاونك اليوم فالموقع، السكربتات، أو البرمجة؟' },
+      { match: /(كيداير|كداير|لاباس|كيف حالك|اخبارك|صفا)/i, reply: 'بخير والحمد لله! أنا واجد 24/24، شنو بغيتي نديرو دابا؟' },
+      { match: /(ديسكورد|discord)/i, reply: 'السكربتات وأشياء مميزة بزاف متوفرة أيضاً في سيرفر الديسكورد الرسمي ديال BFC.' }
+    ];
+
     function pushChat(role, text) {
       const log = document.getElementById('_chatLog');
       const d = document.createElement('div');
@@ -546,7 +570,7 @@
     }
 
     window.resetAiChat = function() {
-      document.getElementById('_chatLog').innerHTML = '<div class="m ma">أهلاً بك في AI BFC! اسألني عن أي شيء في روبلوكس، البرمجة، السكربتات، أو أي فكرة وسأجيبك فوراً.</div>';
+      document.getElementById('_chatLog').innerHTML = '<div class="m ma">أهلاً بك في AI BFC! اسألني عن أي شيء، اطلب أي سكربت، كود، شرح، أو فكرة وسأجاوبك مباشرة.</div>';
     };
 
     window.sendToAiBfc = async function() {
@@ -555,57 +579,95 @@
       if (!q) return;
       inp.value = '';
       pushChat('u', q);
-      const waitMsg = pushChat('a', 'AI BFC يفكر...');
+      const waitMsg = pushChat('a', 'AI BFC كيجاوبك...');
 
-      const fullPrompt = 'أنت AI BFC، مساعد ذكي شامل ومفتوح يجيب على أي سؤال في البرمجة، روبلوكس، السكربتات، والأفكار بوضوح. السؤال: ' + q;
+      const openPrompt = 'أنت AI BFC، مساعد مباشر، سريع، ومرن يجيب بالدارجة المغربية أو العربية حسب سؤال المستخدم وبوضوح تام. السؤال: ' + q;
 
-      try {
-        const r = await fetch(_L.a1 + encodeURIComponent(fullPrompt));
-        if (r.ok) {
-          const ans = (await r.text()).trim();
-          if (ans) {
-            waitMsg.textContent = ans;
-            return;
+      const isClassicKey = typeof _CFG.ak === 'string' && _CFG.ak.startsWith('AIza');
+      if (isClassicKey) {
+        try {
+          const gUrl = _CFG.gm + encodeURIComponent(_CFG.ak);
+          const gr = await fetch(gUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: openPrompt }] }]
+            })
+          });
+          if (gr.ok) {
+            const gj = await gr.json();
+            const gText = gj && gj.candidates && gj.candidates[0] && gj.candidates[0].content && gj.candidates[0].content.parts && gj.candidates[0].content.parts[0] && gj.candidates[0].content.parts[0].text;
+            if (gText && gText.trim()) {
+              waitMsg.textContent = gText.trim();
+              return;
+            }
           }
-        }
-      } catch (_) {}
+        } catch (_) {}
+      }
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const r = await fetch(_CFG.a1 + encodeURIComponent(openPrompt) + '?seed=' + (Date.now() + attempt));
+          if (r.ok) {
+            const ans = (await r.text()).trim();
+            if (ans && !ans.toLowerCase().includes('error') && !ans.toLowerCase().includes('rate limit')) {
+              waitMsg.textContent = ans;
+              return;
+            }
+          }
+        } catch (_) {}
+      }
 
       try {
-        const r2 = await fetch(_L.a2 + encodeURIComponent(q) + '&format=json&no_html=1');
+        const r2 = await fetch(_CFG.a2 + encodeURIComponent(q) + '&format=json&no_html=1');
         if (r2.ok) {
           const d2 = await r2.json();
           const summary = d2.AbstractText || (d2.RelatedTopics && d2.RelatedTopics[0] && d2.RelatedTopics[0].Text);
           if (summary) {
-            waitMsg.textContent = 'AI BFC: ' + summary;
+            waitMsg.textContent = summary;
             return;
           }
         }
       } catch (_) {}
 
-      waitMsg.textContent = 'AI BFC: وصلني سؤالك "' + q + '". يمكنك إعادة المحاولة بعد لحظات.';
+      const foundLocal = LOCAL_REPLIES.find(item => item.match.test(q));
+      if (foundLocal) {
+        waitMsg.textContent = foundLocal.reply;
+        return;
+      }
+
+      waitMsg.textContent = 'AI BFC: وصلني طلبك "' + q + '". عاود صيفطو مرة أخرى وغادي يجاوبك نيشان.';
     };
 
     renderCards(TOP_SCRIPTS);
   `;
 
-  const _T = {
-    dc: _pack("https://discord.gg/b8wu9paZK"),
-    yt1: _pack("https://youtube.com/@bfc_yt-1?si=t9_3SllC2NoUBq2h"),
-    yt2: _pack("https://youtube.com/@adam_hub?si=TEJtKMOq-hMCNT0B"),
-    da: _pack("https://delta.filenetwork.vip/android.html"),
-    di: _pack("https://deltaexploits.gg/delta-executor-ios"),
-    s1: _pack("https://scriptblox.com/api/script/search?q="),
-    s2: _pack("https://scriptblox.com/api/script/fetch?q="),
-    px: _pack("https://api.allorigins.win/raw?url="),
-    a1: _pack("https://text.pollinations.ai/"),
-    a2: _pack("https://api.duckduckgo.com/?q="),
-    ep: _pack("1796515200000"),
-    gh: _pack("https://raw.githubusercontent.com/adamsolohub/BFC_YT/main/scripts/")
+  const _splitPack = (txt) => {
+    const s = String(txt);
+    const mid = Math.ceil(s.length / 2);
+    return [_encBytes(s.slice(0, mid)), _encBytes(s.slice(mid))];
   };
 
-  const _blob = _pack(_appSource);
-  const _run = new Function('_unpack', '_T', _unpack(_blob));
-  _run(_unpack, _T);
+  const _V = {
+    dc: _splitPack("https://discord.gg/b8wu9paZK"),
+    yt1: _splitPack("https://youtube.com/@bfc_yt-1?si=t9_3SllC2NoUBq2h"),
+    yt2: _splitPack("https://youtube.com/@adam_hub?si=TEJtKMOq-hMCNT0B"),
+    da: _splitPack("https://delta.filenetwork.vip/android.html"),
+    di: _splitPack("https://deltaexploits.gg/delta-executor-ios"),
+    s1: _splitPack("https://scriptblox.com/api/script/search?q="),
+    s2: _splitPack("https://scriptblox.com/api/script/fetch?q="),
+    px: _splitPack("https://api.allorigins.win/raw?url="),
+    a1: _splitPack("https://text.pollinations.ai/"),
+    a2: _splitPack("https://api.duckduckgo.com/?q="),
+    ep: _splitPack("1796515200000"),
+    gh: _splitPack("https://raw.githubusercontent.com/adamsolohub/BFC_YT/main/scripts/"),
+    ak: _splitPack("AQ.Ab8RN6KI47Li7BMCgYEZEwr32V_fF18vVkM_F3EedEM9OrXvQA"),
+    gm: _splitPack("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=")
+  };
+
+  const _codeBlob = _splitPack(_coreCode);
+  const _bootFn = new Function('_joinParts', '_V', _joinParts(_codeBlob));
+  _bootFn(_joinParts, _V);
 })();
 </script>
 </body>
