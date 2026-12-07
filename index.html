@@ -1,110 +1,520 @@
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"/>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BFC_YT</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet"/>
 <style>
-    .ai-btn { position: fixed; bottom: 20px; right: 20px; background: #ff0000; color: white; border: none; padding: 14px 20px; border-radius: 50px; font-size: 15px; font-weight: 800; cursor: pointer; z-index: 9999; box-shadow: 0 0 15px rgba(255,0,0,0.5); font-family: 'Cairo', sans-serif; display: flex; align-items: center; gap: 8px; }
-    .ai-chat-box { display: none; position: fixed; bottom: 80px; right: 20px; width: 92%; max-width: 360px; height: 460px; background: #111; border: 2px solid #ff0000; border-radius: 15px; z-index: 9999; flex-direction: column; overflow: hidden; box-shadow: 0 0 22px rgba(255,0,0,0.35); font-family: 'Cairo', sans-serif; }
-    .ai-header { background: #ff0000; color: white; padding: 14px 16px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
-    .ai-messages { flex: 1; padding: 14px; overflow-y: auto; color: white; font-size: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .msg-user { background: #ff0000; padding: 10px 12px; border-radius: 12px 12px 0 12px; align-self: flex-end; max-width: 85%; line-height: 1.5; white-space: pre-wrap; }
-    .msg-ai { background: #222; padding: 10px 12px; border-radius: 12px 12px 12px 0; align-self: flex-start; max-width: 85%; line-height: 1.5; border-right: 3px solid #ff0000; white-space: pre-wrap; }
-    .ai-input-area { padding: 10px; display: flex; gap: 6px; border-top: 1px solid #333; background: #0a0a0a; }
-    .ai-input { flex: 1; padding: 10px 12px; border: 1px solid #2b2b2b; background: #000; color: white; border-radius: 8px; outline: none; font-family: 'Cairo', sans-serif; }
-    .ai-input:focus { border-color: #ff0000; }
-    .ai-send { background: #ff0000; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: 800; font-family: 'Cairo', sans-serif; }
-    .typing { font-size: 12px; color: #ff6b6b; padding: 0 14px 8px; display: none; }
+  :root{
+    --bg:#04040a;
+    --glass:rgba(14,11,24,0.86);
+    --glass2:rgba(22,15,34,0.94);
+    --red:#ff1e38;
+    --red2:#b30b20;
+    --cyan:#00f5ff;
+    --green:#00e676;
+    --txt:#f6f7fb;
+    --mut:#a5a8be;
+    --brd:rgba(255,255,255,0.12);
+    --brdR:rgba(255,30,56,0.45);
+    --glowR:0 0 24px rgba(255,30,56,0.3);
+    --glowC:0 0 22px rgba(0,245,255,0.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#04040a;color:#f6f7fb;font-family:'Cairo',system-ui,-apple-system,sans-serif;min-height:100vh;overflow-x:hidden}
+  body{background:radial-gradient(circle at 15% 0%,rgba(255,30,56,.2),transparent 42%),radial-gradient(circle at 85% 10%,rgba(0,245,255,.12),transparent 42%),var(--bg)}
+  #mx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.32}
+  .wrap{position:relative;z-index:1;max-width:1160px;margin:auto;padding:14px}
+  .uptime-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--brd);backdrop-filter:blur(14px);font-size:.84rem}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);display:inline-block;margin-left:6px;animation:bk 1.4s infinite}
+  @keyframes bk{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.3)}}
+  .cyan{color:var(--cyan)} .grn{color:var(--green)}
+  .nav{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--glass);border:1px solid var(--brdR);backdrop-filter:blur(16px);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:8px;z-index:35;box-shadow:var(--glowR)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.2rem}
+  .bchip{background:linear-gradient(135deg,var(--red),var(--red2));padding:4px 12px;border-radius:9px;box-shadow:var(--glowR)}
+  .nav-acts{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid transparent;border-radius:11px;padding:10px 15px;font-weight:800;font-size:.86rem;color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.2s;font-family:'Cairo',sans-serif}
+  .btn:hover{transform:translateY(-2px);box-shadow:var(--glowR)}
+  .btn-g{background:var(--glass2);border-color:var(--brd);color:var(--txt)}
+  .btn-g:hover{border-color:var(--red)}
+  .btn-c{background:rgba(0,245,255,.13);border-color:rgba(0,245,255,.45);color:var(--cyan)}
+  .btn-c:hover{box-shadow:var(--glowC);background:rgba(0,245,255,.22)}
+  .hero{margin-top:14px;padding:30px 20px;border-radius:20px;text-align:center;background:linear-gradient(145deg,rgba(255,30,56,.15),rgba(10,9,18,.88) 48%,rgba(0,245,255,.1));border:1px solid var(--brdR);backdrop-filter:blur(18px);box-shadow:var(--glowR)}
+  .hero h1{font-size:clamp(1.75rem,4.4vw,2.9rem);font-weight:900;margin-bottom:10px}
+  .hero h1 span{background:linear-gradient(90deg,var(--red),#ff7b8a,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{max-width:820px;margin:0 auto 18px;color:#e6e8f4;font-size:1rem;line-height:1.8}
+  .hbtns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+  .tabs{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+  .tbtn{padding:12px;border-radius:13px;background:var(--glass);border:1px solid var(--brd);color:var(--txt);font-weight:800;font-size:.9rem;cursor:pointer;transition:.2s;font-family:'Cairo',sans-serif}
+  .tbtn:hover{border-color:var(--red)}
+  .tbtn.act{background:linear-gradient(135deg,var(--red),var(--red2));border-color:var(--red);box-shadow:var(--glowR)}
+  .pane{display:none;margin-top:16px} .pane.act{display:block}
+  .dc-note{margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--glass);border:1px solid rgba(0,245,255,.28);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem}
+  .sbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  .inp{background:var(--glass2);border:1px solid var(--brd);color:var(--txt);border-radius:12px;padding:11px 14px;font-size:.92rem;outline:none;flex:1;min-width:210px;font-family:'Cairo',sans-serif}
+  .inp:focus{border-color:var(--cyan)}
+  .chk-wrap{display:inline-flex;align-items:center;gap:7px;background:var(--glass2);border:1px solid var(--brd);padding:10px 13px;border-radius:12px;font-size:.85rem;cursor:pointer}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(295px,1fr));gap:15px}
+  .card{background:var(--glass);border:1px solid var(--brd);border-radius:16px;padding:18px;backdrop-filter:blur(14px);display:flex;flex-direction:column;justify-content:space-between;gap:12px;transition:.2s}
+  .card:hover{border-color:var(--brdR);transform:translateY(-2px);box-shadow:var(--glowR)}
+  .ctop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{font-family:monospace;font-size:.75rem;padding:4px 10px;border-radius:999px;background:rgba(255,30,56,.16);color:#ff9aa6;border:1px solid var(--brdR)}
+  .pill-ok{background:rgba(0,230,118,.13);color:var(--green);border-color:rgba(0,230,118,.35)}
+  .pill-c{background:rgba(0,245,255,.13);color:var(--cyan);border-color:rgba(0,245,255,.35)}
+  .card h3{font-size:1.1rem;margin-top:6px}
+  .card p{color:var(--mut);font-size:.88rem;line-height:1.65}
+  .codebox{background:rgba(3,3,7,.92);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:10px;font-family:monospace;font-size:.78rem;color:#7ef9ff;overflow-x:auto;white-space:nowrap}
+  .ai-btn{position:fixed;bottom:20px;right:20px;background:#ff0000;color:#fff;border:none;padding:14px 20px;border-radius:50px;font-size:15px;font-weight:800;cursor:pointer;z-index:9999;box-shadow:0 0 15px rgba(255,0,0,0.5);font-family:'Cairo',sans-serif;display:flex;align-items:center;gap:8px}
+  .ai-chat-box{display:none;position:fixed;bottom:80px;right:20px;width:92%;max-width:360px;height:460px;background:#111;border:2px solid #ff0000;border-radius:15px;z-index:9999;flex-direction:column;overflow:hidden;box-shadow:0 0 22px rgba(255,0,0,0.35);font-family:'Cairo',sans-serif}
+  .ai-header{background:#ff0000;color:#fff;padding:13px 15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+  .ai-messages{flex:1;padding:14px;overflow-y:auto;color:#fff;font-size:14px;display:flex;flex-direction:column;gap:10px}
+  .msg-user{background:#ff0000;padding:10px 12px;border-radius:12px 12px 0 12px;align-self:flex-end;max-width:85%;line-height:1.5;white-space:pre-wrap}
+  .msg-ai{background:#222;padding:10px 12px;border-radius:12px 12px 12px 0;align-self:flex-start;max-width:85%;line-height:1.5;border-right:3px solid #ff0000;white-space:pre-wrap}
+  .ai-input-area{padding:10px;display:flex;gap:6px;border-top:1px solid #333;background:#0a0a0a}
+  .ai-input{flex:1;padding:10px 12px;border:1px solid #2b2b2b;background:#000;color:#fff;border-radius:8px;outline:none;font-family:'Cairo',sans-serif}
+  .ai-send{background:#ff0000;color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:800;font-family:'Cairo',sans-serif}
+  .typing{font-size:12px;color:#ff7b7b;padding:0 14px 8px;display:none}
+  .toasts{position:fixed;bottom:16px;left:16px;display:flex;flex-direction:column-reverse;gap:8px;z-index:9998;max-width:320px}
+  .tst{background:rgba(12,9,20,.96);border:1px solid var(--red);border-right:4px solid var(--red);border-radius:11px;padding:10px 13px;font-size:.86rem;font-weight:700}
+  .tst.ok{border-color:var(--green);border-right-color:var(--green)}
+  .tst.c{border-color:var(--cyan);border-right-color:var(--cyan)}
+  footer{margin-top:34px;padding:16px 0 26px;border-top:1px solid var(--brd);text-align:center;color:var(--mut);font-size:.85rem}
 </style>
+</head>
+<body>
+<canvas id="mx"></canvas>
+
+<div class="wrap">
+  <div class="uptime-bar">
+    <div><span class="dot"></span><strong class="grn">الموقع شغال 24/24</strong> • <span class="cyan">BFC_YT ROBLOX HUB</span></div>
+    <div>مدة التشغيل المستمرة: <strong class="cyan" id="upTimer">00 يوم • 00:00:00</strong></div>
+  </div>
+
+  <nav class="nav">
+    <div class="brand">
+      <span class="bchip">BFC_YT</span>
+      <span>ROBLOX HUB</span>
+    </div>
+    <div class="nav-acts">
+      <a class="btn btn-g" id="lnkYt1" href="#" target="_blank" rel="noopener">YouTube BFC_YT</a>
+      <a class="btn btn-g" id="lnkYt2" href="#" target="_blank" rel="noopener">YouTube ADAM HUB</a>
+      <a class="btn btn-c" id="lnkDcNav" href="#" target="_blank" rel="noopener">Discord</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>مرحباً بكم في <span>BFC_YT</span></h1>
+    <p>
+      هنا متوفرة <strong>أشهر وأحسن السكربتات والهاكات</strong>، و<strong>السكربتات متواجدة أيضاً في سيرفر الديسكورد</strong> مع كثير من الأشياء المميزة: نسخ مباشر للسكربتات، بحث فوري، تطبيق <strong>Delta</strong> للأندرويد والآيفون، ومساعد <strong>AI BFC</strong>.
+    </p>
+    <div class="hbtns">
+      <button class="btn" onclick="goPane('scripts')">أشهر السكربتات والهاكات</button>
+      <button class="btn btn-c" onclick="goPane('apps')">تطبيق Delta (Android & iOS)</button>
+      <button class="btn" onclick="toggleAIChat()">AI BFC</button>
+      <a class="btn btn-g" id="lnkDcHero" href="#" target="_blank" rel="noopener">سيرفر الديسكورد الرسمي</a>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tbtn act" data-p="scripts" onclick="goPane('scripts')">🔥 أشهر السكربتات والهاكات</button>
+    <button class="tbtn" data-p="apps" onclick="goPane('apps')">📱 تطبيق Delta</button>
+    <button class="tbtn" data-p="community" onclick="goPane('community')">💬 سيرفر الديسكورد والقنوات</button>
+  </div>
+
+  <section id="scripts" class="pane act">
+    <div class="dc-note">
+      <span>💬 السكربتات وكثير من الأشياء المميزة متوفرة أيضاً في <strong>سيرفر الديسكورد</strong>.</span>
+      <a class="btn btn-c" id="lnkDcBar" href="#" target="_blank" rel="noopener">دخول سيرفر الديسكورد</a>
+    </div>
+
+    <div class="sbar">
+      <input id="searchBox" class="inp" type="text" placeholder="ابحث عن سكربت أو هاك أو لعبة (مثلاً: Blox Fruits, 99 Nights, Brookhaven, ESP, Aimbot)..." oninput="filterTop()" onkeydown="if(event.key==='Enter') fetchLiveScripts()"/>
+      <label class="chk-wrap">
+        <input id="keylessOnly" type="checkbox" onchange="filterTop()"/>
+        <span>بدون مفتاح فقط</span>
+      </label>
+      <button class="btn btn-c" onclick="fetchLiveScripts()">بحث وجلب سكربتات</button>
+    </div>
+    <div id="scriptsGrid" class="grid"></div>
+  </section>
+
+  <section id="apps" class="pane">
+    <div class="grid">
+      <article class="card">
+        <div>
+          <div class="ctop">
+            <span class="pill pill-ok">ANDROID</span>
+            <span class="pill">Delta Android</span>
+          </div>
+          <h3>Delta Executor — Android</h3>
+          <p>نسخة Delta المخصصة لهواتف الأندرويد. قبل التحميل: تأكد من توفر مساحة كافية ويفضل تجربة السكربتات على حساب ثانوي أولاً.</p>
+        </div>
+        <a class="btn" id="lnkDa" href="#" target="_blank" rel="noopener">تحميل Delta أندرويد</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="ctop">
+            <span class="pill pill-c">IOS</span>
+            <span class="pill">Delta iOS</span>
+          </div>
+          <h3>Delta Executor — iOS (آيفون / آيباد)</h3>
+          <p>نسخة Delta المخصصة لأجهزة iOS. قبل التحميل: تحقق من خيارات التثبيت المتاحة وتوافق جهازك، ويُفضل تجربة حساب ثانوي أولاً.</p>
+        </div>
+        <a class="btn btn-c" id="lnkDi" href="#" target="_blank" rel="noopener">تحميل Delta iOS</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="community" class="pane">
+    <div class="grid">
+      <article class="card">
+        <div>
+          <span class="pill pill-ok">DISCORD</span>
+          <h3>سيرفر BFC الرسمي</h3>
+          <p>السكربتات وكثير من الأشياء المميزة متوفرة في سيرفر الديسكورد — انضم الآن وتواصل مع المجتمع.</p>
+        </div>
+        <a class="btn" id="lnkDcCard" href="#" target="_blank" rel="noopener">دخول سيرفر الديسكورد</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="pill">YOUTUBE</span>
+          <h3>قناة BFC_YT الرسمية</h3>
+          <p>تابع شروحات السكربتات وآخر تحديثات روبلوكس على القناة الرسمية.</p>
+        </div>
+        <a class="btn btn-g" id="lnkYt1Card" href="#" target="_blank" rel="noopener">زيارة قناة BFC_YT</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="pill pill-c">YOUTUBE</span>
+          <h3>قناة ADAM HUB</h3>
+          <p>القناة الثانية الخاصة بالمشاريع والسكربتات والأفكار الجديدة.</p>
+        </div>
+        <a class="btn btn-c" id="lnkYt2Card" href="#" target="_blank" rel="noopener">زيارة قناة ADAM HUB</a>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    BFC_YT • <a id="fDc" href="#" target="_blank" style="color:var(--red);text-decoration:none">Discord</a> • <a id="fYt1" href="#" target="_blank" style="color:var(--cyan);text-decoration:none">BFC_YT</a> • <a id="fYt2" href="#" target="_blank" style="color:var(--green);text-decoration:none">ADAM HUB</a>
+  </footer>
+</div>
 
 <button class="ai-btn" onclick="toggleAIChat()">🤖 AI BFC</button>
 
 <div class="ai-chat-box" id="aiChatBox">
-    <div class="ai-header">
-        <span>AI BFC - مساعدك الذكي</span>
-        <span style="cursor:pointer;" onclick="toggleAIChat()">✖</span>
-    </div>
-    <div class="ai-messages" id="aiMessages">
-        <div class="msg-ai">أهلاً بك يا آدم! أنا AI BFC، واجد نجاوبك على أي سؤال أو طلب. شنو بغيتي؟</div>
-    </div>
-    <div class="typing" id="typingIndicator">AI BFC كيكتب...</div>
-    <div class="ai-input-area">
-        <input type="text" class="ai-input" id="aiInput" placeholder="اكتب رسالتك هنا..." onkeypress="handleEnter(event)">
-        <button class="ai-send" onclick="sendAIMessage()">إرسال</button>
-    </div>
+  <div class="ai-header">
+    <span>AI BFC - مساعدك الذكي</span>
+    <span style="cursor:pointer;" onclick="toggleAIChat()">✖</span>
+  </div>
+  <div class="ai-messages" id="aiMessages">
+    <div class="msg-ai">أهلاً بك يا آدم! أنا AI BFC، واجد نجاوبك على أي سؤال أو طلب. شنو بغيتي؟</div>
+  </div>
+  <div class="typing" id="typingIndicator">AI BFC كيكتب...</div>
+  <div class="ai-input-area">
+    <input type="text" class="ai-input" id="aiInput" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') sendAIMessage()">
+    <button class="ai-send" onclick="sendAIMessage()">إرسال</button>
+  </div>
 </div>
+
+<div class="toasts" id="toasts"></div>
 
 <script>
 (function(){
-    const _k = 0x5B;
-    const _enc = (s) => new TextEncoder().encode(String(s)).map((b, i) => ((b ^ ((_k + i * 7) & 0xFF)) & 0xFF));
-    const _dec = (arr) => new TextDecoder().decode(new Uint8Array(arr.map((v, i) => ((v ^ ((_k + i * 7) & 0xFF)) & 0xFF))));
+  const _kA = 0x73, _kB = 0x4D, _kC = 0x19;
+  const _rL = (x, s) => (((x << s) | (x >>> (8 - s))) & 0xFF);
+  const _rR = (x, s) => (((x >>> s) | (x << (8 - s))) & 0xFF);
+  const _stepKey = (i) => {
+    const p1 = (_kA + ((i * 17) & 0xFF)) & 0xFF;
+    const p2 = _rL((_kB ^ ((i * 31) & 0xFF)) & 0xFF, (i % 3) + 1);
+    const p3 = (_kC + ((i * 11) % 97)) & 0xFF;
+    return ((p1 ^ p2) + p3) & 0xFF;
+  };
+  const _encBytes = (plain) => {
+    const bytes = new TextEncoder().encode(String(plain));
+    const out = [];
+    for (let i = 0; i < bytes.length; i++) {
+      const s1 = bytes[i] ^ _stepKey(i);
+      const s2 = _rL(s1, (i % 7) + 1);
+      out.push((s2 + ((i * 5) & 0x1F)) & 0xFF);
+    }
+    return out;
+  };
+  const _decBytes = (arr) => {
+    if (!Array.isArray(arr) || !arr.length) return "";
+    const raw = new Uint8Array(arr.length);
+    for (let i = 0; i < arr.length; i++) {
+      const s2 = (arr[i] - ((i * 5) & 0x1F) + 256) & 0xFF;
+      const s1 = _rR(s2, (i % 7) + 1);
+      raw[i] = s1 ^ _stepKey(i);
+    }
+    return new TextDecoder().decode(raw);
+  };
+  const _splitPack = (txt) => {
+    const s = String(txt);
+    const mid = Math.ceil(s.length / 2);
+    return [_encBytes(s.slice(0, mid)), _encBytes(s.slice(mid))];
+  };
+  const _joinParts = (parts) => Array.isArray(parts) ? parts.map(p => _decBytes(p)).join('') : "";
 
-    const _KEY_BYTES = [];
-    const _API_URL_BYTES = _enc("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=");
-    const _FB_URL_BYTES = _enc("https://text.pollinations.ai/");
+  const _V = {
+    dc: _splitPack("https://discord.gg/b8wu9paZK"),
+    yt1: _splitPack("https://youtube.com/@bfc_yt-1?si=t9_3SllC2NoUBq2h"),
+    yt2: _splitPack("https://youtube.com/@adam_hub?si=TEJtKMOq-hMCNT0B"),
+    da: _splitPack("https://delta.filenetwork.vip/android.html"),
+    di: _splitPack("https://deltaexploits.gg/delta-executor-ios"),
+    s1: _splitPack("https://scriptblox.com/api/script/search?q="),
+    s2: _splitPack("https://scriptblox.com/api/script/fetch?q="),
+    px: _splitPack("https://api.allorigins.win/raw?url="),
+    a1: _splitPack("https://text.pollinations.ai/"),
+    a2: _splitPack("https://api.duckduckgo.com/?q="),
+    ep: _splitPack("1796515200000"),
+    gh: _splitPack("https://raw.githubusercontent.com/adamsolohub/BFC_YT/main/scripts/"),
+    ak: _splitPack("AQ.Ab8RN6KI47Li7BMCgYEZEwr32V_fF18vVkM_F3EedEM9OrXvQA"),
+    gm: _splitPack("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=")
+  };
 
-    window.toggleAIChat = function() {
-        const chat = document.getElementById('aiChatBox');
-        chat.style.display = (chat.style.display === 'flex') ? 'none' : 'flex';
+  const _CFG = Object.fromEntries(Object.entries(_V).map(([k, v]) => [k, _joinParts(v)]));
+
+  const setHref = (id, url) => { const el = document.getElementById(id); if (el && url) el.href = url; };
+  setHref('lnkYt1', _CFG.yt1); setHref('lnkYt1Card', _CFG.yt1); setHref('fYt1', _CFG.yt1);
+  setHref('lnkYt2', _CFG.yt2); setHref('lnkYt2Card', _CFG.yt2); setHref('fYt2', _CFG.yt2);
+  setHref('lnkDcNav', _CFG.dc); setHref('lnkDcHero', _CFG.dc); setHref('lnkDcBar', _CFG.dc); setHref('lnkDcCard', _CFG.dc); setHref('fDc', _CFG.dc);
+  setHref('lnkDa', _CFG.da);
+  setHref('lnkDi', _CFG.di);
+
+  // Matrix rain
+  const c = document.getElementById('mx');
+  if (c && c.getContext) {
+    const ctx = c.getContext('2d');
+    let w = 0, h = 0, cols = 0, drops = [];
+    const chars = '01アイウエオカキクケコBFC79X#@$%&*+=-<>';
+    const resize = () => {
+      w = c.width = window.innerWidth;
+      h = c.height = window.innerHeight;
+      cols = Math.max(1, Math.floor(w / 16));
+      drops = Array(cols).fill(1).map(() => Math.floor(Math.random() * -30));
     };
+    window.addEventListener('resize', resize);
+    resize();
+    setInterval(() => {
+      ctx.fillStyle = 'rgba(4, 4, 10, 0.14)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.font = '14px monospace';
+      for (let i = 0; i < drops.length; i++) {
+        ctx.fillStyle = (i % 5 === 0) ? '#00f5ff' : '#ff1e38';
+        ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 16, drops[i] * 16);
+        if (drops[i] * 16 > h && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }, 50);
+  }
 
-    window.handleEnter = function(e) {
-        if (e.key === 'Enter') sendAIMessage();
-    };
+  // Uptime timer
+  const epNum = Number(_CFG.ep) || Date.now();
+  const upEl = document.getElementById('upTimer');
+  const tickUp = () => {
+    if (!upEl) return;
+    const sec = Math.max(0, Math.floor((Date.now() - epNum) / 1000));
+    const d = Math.floor(sec / 86400);
+    const h = String(Math.floor((sec % 86400) / 3600)).padStart(2, '0');
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    upEl.textContent = `${d} يوم • ${h}:${m}:${s}`;
+  };
+  setInterval(tickUp, 1000);
+  tickUp();
 
-    function appendMsg(cls, txt) {
-        const box = document.getElementById('aiMessages');
-        const el = document.createElement('div');
-        el.className = cls;
-        el.innerText = txt;
-        box.appendChild(el);
-        box.scrollTop = box.scrollHeight;
-        return el;
+  const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  function showToast(msg, cls = '') {
+    const z = document.getElementById('toasts');
+    if (!z) return;
+    const d = document.createElement('div');
+    d.className = 'tst ' + cls;
+    d.textContent = msg;
+    z.appendChild(d);
+    setTimeout(() => { d.style.opacity = '0'; d.style.transition = '.2s'; setTimeout(() => d.remove(), 220); }, 3200);
+  }
+
+  window.goPane = function(id) {
+    document.querySelectorAll('.tbtn').forEach(b => b.classList.toggle('act', b.dataset.p === id));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('act', p.id === id));
+  };
+
+  const TOP_SCRIPTS = [
+    { title: 'BFC Blox Fruits — Auto Farm & Mastery Hack', game: 'Blox Fruits', tag: 'TOP HACK', keyless: true, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'blox-fruits-top.lua"))()' },
+    { title: 'BFC 99 Nights in the Forest — Survival & ESP Hack', game: '99 Nights in the Forest', tag: 'BEST SCRIPT', keyless: true, code: 'loadstring(game:HttpGet("' + _CFG.gh + '99-nights-esp.lua"))()' },
+    { title: 'BFC Universal Hack — ESP, Aimbot, Speed & Fly', game: 'Universal Hack', tag: 'HACK HUB', keyless: true, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'universal-hack.lua"))()' },
+    { title: 'BFC Brookhaven RP — Troll & Teleport Hub', game: 'Brookhaven RP', tag: 'POPULAR', keyless: false, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'brookhaven-hub.lua"))()' },
+    { title: 'BFC Blade Ball — Auto Parry & Clash Hack', game: 'Blade Ball', tag: 'TOP HACK', keyless: true, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'blade-ball-parry.lua"))()' },
+    { title: 'BFC Rivals — Silent Aim & ESP', game: 'Rivals', tag: 'BEST SCRIPT', keyless: false, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'rivals-aim.lua"))()' }
+  ];
+
+  function renderCards(list) {
+    const grid = document.getElementById('scriptsGrid');
+    if (!grid) return;
+    if (!list.length) {
+      grid.innerHTML = '<div class="card"><p>اكتب اسم اللعبة أو السكربت واضغط على "بحث وجلب سكربتات" أو ادخل سيرفر الديسكورد لرؤية المزيد.</p></div>';
+      return;
+    }
+    grid.innerHTML = list.map(item => `
+      <article class="card">
+        <div>
+          <div class="ctop">
+            <span class="pill">${esc(item.game)}</span>
+            <span class="pill ${item.keyless ? 'pill-ok' : 'pill-c'}">${item.keyless ? 'KEYLESS' : esc(item.tag || 'TOP')}</span>
+          </div>
+          <h3>${esc(item.title)}</h3>
+        </div>
+        <div class="codebox">${esc(item.code)}</div>
+        <button class="btn" onclick="copyScript('${encodeURIComponent(item.code)}')">نسخ السكربت مباشرة</button>
+      </article>
+    `).join('');
+  }
+
+  window.filterTop = function() {
+    const q = ((document.getElementById('searchBox') && document.getElementById('searchBox').value) || '').toLowerCase().trim();
+    const keylessOnly = Boolean(document.getElementById('keylessOnly') && document.getElementById('keylessOnly').checked);
+    renderCards(TOP_SCRIPTS.filter(item => {
+      const okKey = !keylessOnly || item.keyless;
+      const okTxt = !q || item.title.toLowerCase().includes(q) || item.game.toLowerCase().includes(q) || (item.tag && item.tag.toLowerCase().includes(q));
+      return okKey && okTxt;
+    }));
+  };
+
+  window.copyScript = function(enc) {
+    const txt = decodeURIComponent(enc);
+    const ok = () => showToast('تم نسخ السكربت مباشرة!', 'ok');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(ok).catch(() => fbCopy(txt, ok));
+    } else { fbCopy(txt, ok); }
+  };
+
+  function fbCopy(t, cb) {
+    const a = document.createElement('textarea');
+    a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); document.body.removeChild(a); cb();
+  }
+
+  async function fetchJsonSafe(url) {
+    try { const r = await fetch(url); if (r.ok) return await r.json(); } catch (_) {}
+    try { const r2 = await fetch(_CFG.px + encodeURIComponent(url)); if (r2.ok) return await r2.json(); } catch (_) {}
+    return null;
+  }
+
+  window.fetchLiveScripts = async function() {
+    const q = ((document.getElementById('searchBox') && document.getElementById('searchBox').value) || '').trim();
+    const keylessOnly = Boolean(document.getElementById('keylessOnly') && document.getElementById('keylessOnly').checked);
+    const grid = document.getElementById('scriptsGrid');
+    if (!q) { filterTop(); return; }
+    if (grid) grid.innerHTML = '<div class="card"><p class="cyan">جاري البحث وجلب السكربتات لـ "' + esc(q) + '"...</p></div>';
+
+    let rawList = [];
+    for (const ep of [_CFG.s1 + encodeURIComponent(q) + '&max=12', _CFG.s2 + encodeURIComponent(q) + '&max=12']) {
+      const data = await fetchJsonSafe(ep);
+      const arr = (data && data.result && Array.isArray(data.result.scripts)) ? data.result.scripts : (Array.isArray(data && data.scripts) ? data.scripts : []);
+      if (arr.length) { rawList = arr; break; }
     }
 
-    window.sendAIMessage = async function() {
-        const input = document.getElementById('aiInput');
-        const text = input.value.trim();
-        if (!text) return;
+    let liveItems = rawList
+      .filter(s => s && typeof s.script === 'string' && s.script.trim().length > 5)
+      .map(s => ({
+        title: 'BFC // ' + String(s.title || q).trim(),
+        game: String((s.game && s.game.name) ? s.game.name : q).trim(),
+        tag: 'LIVE',
+        keyless: Boolean(s.key === false || s.keyless === true),
+        code: String(s.script).trim()
+      }));
 
-        appendMsg('msg-user', text);
-        input.value = '';
-        const typing = document.getElementById('typingIndicator');
-        typing.style.display = 'block';
+    if (keylessOnly) liveItems = liveItems.filter(x => x.keyless);
 
-        const prompt = "أنت AI BFC، مساعد سريع ومرن ومباشر. جاوب بوضوح على الطلب التالي:\n" + text;
+    if (liveItems.length) {
+      renderCards(liveItems);
+      showToast('تم جلب ' + liveItems.length + ' سكربت بنجاح!', 'ok');
+    } else {
+      filterTop();
+      showToast('لم يتم العثور على نتائج خارجية إضافية حالياً', 'c');
+    }
+  };
 
-        try {
-            const key = _dec(_KEY_BYTES);
-            if (key && key.startsWith("AIza")) {
-                const res = await fetch(_dec(_API_URL_BYTES) + encodeURIComponent(key), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    const reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-                    if (reply && reply.trim()) {
-                        typing.style.display = 'none';
-                        appendMsg('msg-ai', reply.trim());
-                        return;
-                    }
-                }
-            }
+  const LOCAL_REPLIES = [
+    { match: /^(سلام|السلام|هلا|اهلا|أهلا|الو|الوو|hi|hello)/i, reply: 'أهلاً بك في AI BFC! كيفاش نقدر نعاونك اليوم فالموقع، السكربتات، أو البرمجة؟' },
+    { match: /(كيداير|كداير|لاباس|كيف حالك|اخبارك|صفا)/i, reply: 'بخير والحمد لله! أنا واجد 24/24، شنو بغيتي نديرو دابا؟' },
+    { match: /(ديسكورد|discord)/i, reply: 'السكربتات وأشياء مميزة بزاف متوفرة أيضاً في سيرفر الديسكورد الرسمي ديال BFC.' }
+  ];
 
-            const fbRes = await fetch(_dec(_FB_URL_BYTES) + encodeURIComponent(prompt));
-            if (fbRes.ok) {
-                const fbText = (await fbRes.text()).trim();
-                if (fbText) {
-                    typing.style.display = 'none';
-                    appendMsg('msg-ai', fbText);
-                    return;
-                }
-            }
+  window.toggleAIChat = function() {
+    const chat = document.getElementById('aiChatBox');
+    if (chat) chat.style.display = (chat.style.display === 'flex') ? 'none' : 'flex';
+  };
 
-            throw new Error("no_reply");
-        } catch (_) {
-            typing.style.display = 'none';
-            appendMsg('msg-ai', "⚠️ وقع مشكل مؤقت فالاتصال. عاود جرّب بعد شوية.");
+  function appendAiMsg(cls, txt) {
+    const box = document.getElementById('aiMessages');
+    if (!box) return;
+    const el = document.createElement('div');
+    el.className = cls;
+    el.innerText = txt;
+    box.appendChild(el);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  window.sendAIMessage = async function() {
+    const input = document.getElementById('aiInput');
+    const typing = document.getElementById('typingIndicator');
+    const text = input ? input.value.trim() : '';
+    if (!text) return;
+
+    appendAiMsg('msg-user', text);
+    input.value = '';
+    if (typing) typing.style.display = 'block';
+
+    const prompt = "أنت AI BFC، مساعد مباشر ومرن وسريع. جاوب بوضوح على الطلب التالي:\n" + text;
+
+    try {
+      if (_CFG.ak && _CFG.ak.startsWith("AIza")) {
+        const res = await fetch(_CFG.gm + encodeURIComponent(_CFG.ak), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          if (reply && reply.trim()) {
+            if (typing) typing.style.display = 'none';
+            appendAiMsg('msg-ai', reply.trim());
+            return;
+          }
         }
-    };
+      }
+
+      for (let i = 0; i < 2; i++) {
+        const fbRes = await fetch(_CFG.a1 + encodeURIComponent(prompt) + '?seed=' + (Date.now() + i));
+        if (fbRes.ok) {
+          const fbText = (await fbRes.text()).trim();
+          if (fbText && !fbText.toLowerCase().includes('error') && !fbText.toLowerCase().includes('rate limit')) {
+            if (typing) typing.style.display = 'none';
+            appendAiMsg('msg-ai', fbText);
+            return;
+          }
+        }
+      }
+
+      const found = LOCAL_REPLIES.find(item => item.match.test(text));
+      if (typing) typing.style.display = 'none';
+      appendAiMsg('msg-ai', found ? found.reply : ('وصلني طلبك: "' + text + '". عاود جرّب بعد قليل.'));
+    } catch (_) {
+      const found = LOCAL_REPLIES.find(item => item.match.test(text));
+      if (typing) typing.style.display = 'none';
+      appendAiMsg('msg-ai', found ? found.reply : '⚠️ وقع مشكل مؤقت فالاتصال. عاود جرّب بعد شوية.');
+    }
+  };
+
+  renderCards(TOP_SCRIPTS);
 })();
 </script>
+</body>
+</html>
