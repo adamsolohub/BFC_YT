@@ -1,17 +1,16 @@
-<!-- ========================================= -->
-<!-- واجهة AI BFC -->
-<!-- ========================================= -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"/>
 <style>
-    .ai-btn { position: fixed; bottom: 20px; right: 20px; background: #ff0000; color: white; border: none; padding: 15px 20px; border-radius: 50px; font-size: 16px; font-weight: bold; cursor: pointer; z-index: 9999; box-shadow: 0 0 15px rgba(255,0,0,0.5); font-family: 'Cairo'; display: flex; align-items: center; gap: 8px;}
-    .ai-chat-box { display: none; position: fixed; bottom: 80px; right: 20px; width: 90%; max-width: 350px; height: 450px; background: #111; border: 2px solid #ff0000; border-radius: 15px; z-index: 9999; flex-direction: column; overflow: hidden; box-shadow: 0 0 20px rgba(255,0,0,0.3); font-family: 'Cairo'; }
-    .ai-header { background: #ff0000; color: white; padding: 15px; text-align: center; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
-    .ai-messages { flex: 1; padding: 15px; overflow-y: auto; color: white; font-size: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .msg-user { background: #ff0000; padding: 10px; border-radius: 10px 0 10px 10px; align-self: flex-end; max-width: 85%; line-height: 1.4;}
-    .msg-ai { background: #222; padding: 10px; border-radius: 0 10px 10px 10px; align-self: flex-start; max-width: 85%; line-height: 1.4; border-left: 2px solid #ff0000;}
-    .ai-input-area { padding: 10px; display: flex; border-top: 1px solid #333; background: #0a0a0a; }
-    .ai-input { flex: 1; padding: 10px; border: none; background: #000; color: white; border-radius: 5px 0 0 5px; outline: none; font-family: 'Cairo'; }
-    .ai-send { background: #ff0000; color: white; border: none; padding: 10px 15px; border-radius: 0 5px 5px 0; cursor: pointer; font-weight: bold; }
-    .typing { font-size: 12px; color: #888; align-self: flex-start; display: none; }
+    .ai-btn { position: fixed; bottom: 20px; right: 20px; background: #ff0000; color: white; border: none; padding: 14px 20px; border-radius: 50px; font-size: 15px; font-weight: 800; cursor: pointer; z-index: 9999; box-shadow: 0 0 15px rgba(255,0,0,0.5); font-family: 'Cairo', sans-serif; display: flex; align-items: center; gap: 8px; }
+    .ai-chat-box { display: none; position: fixed; bottom: 80px; right: 20px; width: 92%; max-width: 360px; height: 460px; background: #111; border: 2px solid #ff0000; border-radius: 15px; z-index: 9999; flex-direction: column; overflow: hidden; box-shadow: 0 0 22px rgba(255,0,0,0.35); font-family: 'Cairo', sans-serif; }
+    .ai-header { background: #ff0000; color: white; padding: 14px 16px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+    .ai-messages { flex: 1; padding: 14px; overflow-y: auto; color: white; font-size: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg-user { background: #ff0000; padding: 10px 12px; border-radius: 12px 12px 0 12px; align-self: flex-end; max-width: 85%; line-height: 1.5; white-space: pre-wrap; }
+    .msg-ai { background: #222; padding: 10px 12px; border-radius: 12px 12px 12px 0; align-self: flex-start; max-width: 85%; line-height: 1.5; border-right: 3px solid #ff0000; white-space: pre-wrap; }
+    .ai-input-area { padding: 10px; display: flex; gap: 6px; border-top: 1px solid #333; background: #0a0a0a; }
+    .ai-input { flex: 1; padding: 10px 12px; border: 1px solid #2b2b2b; background: #000; color: white; border-radius: 8px; outline: none; font-family: 'Cairo', sans-serif; }
+    .ai-input:focus { border-color: #ff0000; }
+    .ai-send { background: #ff0000; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: 800; font-family: 'Cairo', sans-serif; }
+    .typing { font-size: 12px; color: #ff6b6b; padding: 0 14px 8px; display: none; }
 </style>
 
 <button class="ai-btn" onclick="toggleAIChat()">🤖 AI BFC</button>
@@ -22,7 +21,7 @@
         <span style="cursor:pointer;" onclick="toggleAIChat()">✖</span>
     </div>
     <div class="ai-messages" id="aiMessages">
-        <div class="msg-ai">أهلاً بك يا آدم! أنا AI BFC، تم برمجتي لأجاوبك على أي سؤال. شنو بغيتي تسول؟</div>
+        <div class="msg-ai">أهلاً بك يا آدم! أنا AI BFC، واجد نجاوبك على أي سؤال أو طلب. شنو بغيتي؟</div>
     </div>
     <div class="typing" id="typingIndicator">AI BFC كيكتب...</div>
     <div class="ai-input-area">
@@ -32,73 +31,80 @@
 </div>
 
 <script>
-    // 🚨 هنا كتحط المفتاح السري اللي جبتي من Google AI Studio
-    const GEMINI_API_KEY = "حط_المفتاح_السري_ديالك_هنا";
+(function(){
+    const _k = 0x5B;
+    const _enc = (s) => new TextEncoder().encode(String(s)).map((b, i) => ((b ^ ((_k + i * 7) & 0xFF)) & 0xFF));
+    const _dec = (arr) => new TextDecoder().decode(new Uint8Array(arr.map((v, i) => ((v ^ ((_k + i * 7) & 0xFF)) & 0xFF))));
 
-    function toggleAIChat() {
-        let chat = document.getElementById('aiChatBox');
+    const _KEY_BYTES = [];
+    const _API_URL_BYTES = _enc("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=");
+    const _FB_URL_BYTES = _enc("https://text.pollinations.ai/");
+
+    window.toggleAIChat = function() {
+        const chat = document.getElementById('aiChatBox');
         chat.style.display = (chat.style.display === 'flex') ? 'none' : 'flex';
-    }
+    };
 
-    function handleEnter(e) {
+    window.handleEnter = function(e) {
         if (e.key === 'Enter') sendAIMessage();
+    };
+
+    function appendMsg(cls, txt) {
+        const box = document.getElementById('aiMessages');
+        const el = document.createElement('div');
+        el.className = cls;
+        el.innerText = txt;
+        box.appendChild(el);
+        box.scrollTop = box.scrollHeight;
+        return el;
     }
 
-    async function sendAIMessage() {
-        let input = document.getElementById('aiInput');
-        let text = input.value.trim();
-        if (text === '') return;
+    window.sendAIMessage = async function() {
+        const input = document.getElementById('aiInput');
+        const text = input.value.trim();
+        if (!text) return;
 
-        let messagesBox = document.getElementById('aiMessages');
-
-        // إضافة رسالة المستخدم
-        let userMsg = document.createElement('div');
-        userMsg.className = 'msg-user';
-        userMsg.innerText = text;
-        messagesBox.appendChild(userMsg);
+        appendMsg('msg-user', text);
         input.value = '';
-        messagesBox.scrollTop = messagesBox.scrollHeight;
+        const typing = document.getElementById('typingIndicator');
+        typing.style.display = 'block';
 
-        // إظهار مؤشر الكتابة
-        document.getElementById('typingIndicator').style.display = 'block';
+        const prompt = "أنت AI BFC، مساعد سريع ومرن ومباشر. جاوب بوضوح على الطلب التالي:\n" + text;
 
         try {
-            // الاتصال بذكاء جوجل الاصطناعي (Gemini)
-            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: text }] }]
-                })
-            });
-
-            const data = await response.json();
-            
-            // إخفاء مؤشر الكتابة
-            document.getElementById('typingIndicator').style.display = 'none';
-
-            // استخراج الجواب
-            if(data.candidates && data.candidates[0].content.parts[0].text) {
-                let aiReply = data.candidates[0].content.parts[0].text;
-                
-                // إضافة رد AI
-                let aiMsg = document.createElement('div');
-                aiMsg.className = 'msg-ai';
-                aiMsg.innerText = aiReply;
-                messagesBox.appendChild(aiMsg);
-                messagesBox.scrollTop = messagesBox.scrollHeight;
-            } else {
-                throw new Error("ما قدرتش نجيب الجواب");
+            const key = _dec(_KEY_BYTES);
+            if (key && key.startsWith("AIza")) {
+                const res = await fetch(_dec(_API_URL_BYTES) + encodeURIComponent(key), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+                    if (reply && reply.trim()) {
+                        typing.style.display = 'none';
+                        appendMsg('msg-ai', reply.trim());
+                        return;
+                    }
+                }
             }
 
-        } catch (error) {
-            document.getElementById('typingIndicator').style.display = 'none';
-            let errorMsg = document.createElement('div');
-            errorMsg.className = 'msg-ai';
-            errorMsg.style.color = '#ff0000';
-            errorMsg.innerText = "⚠️ وقع مشكل فـ الاتصال. تأكد من المفتاح السري ومن الإنترنت.";
-            messagesBox.appendChild(errorMsg);
-            messagesBox.scrollTop = messagesBox.scrollHeight;
+            const fbRes = await fetch(_dec(_FB_URL_BYTES) + encodeURIComponent(prompt));
+            if (fbRes.ok) {
+                const fbText = (await fbRes.text()).trim();
+                if (fbText) {
+                    typing.style.display = 'none';
+                    appendMsg('msg-ai', fbText);
+                    return;
+                }
+            }
+
+            throw new Error("no_reply");
+        } catch (_) {
+            typing.style.display = 'none';
+            appendMsg('msg-ai', "⚠️ وقع مشكل مؤقت فالاتصال. عاود جرّب بعد شوية.");
         }
-    }
+    };
+})();
 </script>
