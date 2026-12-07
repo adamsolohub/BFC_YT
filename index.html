@@ -8,14 +8,14 @@
 <style>
   :root{
     --bg:#04040a;
-    --glass:rgba(14,11,24,0.86);
-    --glass2:rgba(22,15,34,0.94);
+    --glass:rgba(14,11,24,0.88);
+    --glass2:rgba(22,15,34,0.95);
     --red:#ff1e38;
     --red2:#b30b20;
     --cyan:#00f5ff;
     --green:#00e676;
     --txt:#f6f7fb;
-    --mut:#a5a8be;
+    --mut:#a8acc2;
     --brd:rgba(255,255,255,0.12);
     --brdR:rgba(255,30,56,0.45);
     --glowR:0 0 24px rgba(255,30,56,0.3);
@@ -40,17 +40,18 @@
   .btn-g:hover{border-color:var(--red)}
   .btn-c{background:rgba(0,245,255,.13);border-color:rgba(0,245,255,.45);color:var(--cyan)}
   .btn-c:hover{box-shadow:var(--glowC);background:rgba(0,245,255,.22)}
+  .btn-sm{padding:6px 10px;font-size:.76rem;border-radius:9px}
   .hero{margin-top:14px;padding:30px 20px;border-radius:20px;text-align:center;background:linear-gradient(145deg,rgba(255,30,56,.15),rgba(10,9,18,.88) 48%,rgba(0,245,255,.1));border:1px solid var(--brdR);backdrop-filter:blur(18px);box-shadow:var(--glowR)}
   .hero h1{font-size:clamp(1.75rem,4.4vw,2.9rem);font-weight:900;margin-bottom:10px}
   .hero h1 span{background:linear-gradient(90deg,var(--red),#ff7b8a,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p{max-width:820px;margin:0 auto 18px;color:#e6e8f4;font-size:1rem;line-height:1.8}
+  .hero p{max-width:840px;margin:0 auto 18px;color:#e6e8f4;font-size:1rem;line-height:1.85}
   .hbtns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
   .tabs{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
   .tbtn{padding:12px;border-radius:13px;background:var(--glass);border:1px solid var(--brd);color:var(--txt);font-weight:800;font-size:.9rem;cursor:pointer;transition:.2s;font-family:'Cairo',sans-serif}
   .tbtn:hover{border-color:var(--red)}
   .tbtn.act{background:linear-gradient(135deg,var(--red),var(--red2));border-color:var(--red);box-shadow:var(--glowR)}
   .pane{display:none;margin-top:16px} .pane.act{display:block}
-  .dc-note{margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--glass);border:1px solid rgba(0,245,255,.28);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem}
+  .dc-note{margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--glass);border:1px solid rgba(0,245,255,.28);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.9rem}
   .sbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
   .inp{background:var(--glass2);border:1px solid var(--brd);color:var(--txt);border-radius:12px;padding:11px 14px;font-size:.92rem;outline:none;flex:1;min-width:210px;font-family:'Cairo',sans-serif}
   .inp:focus{border-color:var(--cyan)}
@@ -63,18 +64,22 @@
   .pill-ok{background:rgba(0,230,118,.13);color:var(--green);border-color:rgba(0,230,118,.35)}
   .pill-c{background:rgba(0,245,255,.13);color:var(--cyan);border-color:rgba(0,245,255,.35)}
   .card h3{font-size:1.1rem;margin-top:6px}
-  .card p{color:var(--mut);font-size:.88rem;line-height:1.65}
+  .card p{color:var(--mut);font-size:.9rem;line-height:1.7}
   .codebox{background:rgba(3,3,7,.92);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:10px;font-family:monospace;font-size:.78rem;color:#7ef9ff;overflow-x:auto;white-space:nowrap}
-  .ai-btn{position:fixed;bottom:20px;right:20px;background:#ff0000;color:#fff;border:none;padding:14px 20px;border-radius:50px;font-size:15px;font-weight:800;cursor:pointer;z-index:9999;box-shadow:0 0 15px rgba(255,0,0,0.5);font-family:'Cairo',sans-serif;display:flex;align-items:center;gap:8px}
-  .ai-chat-box{display:none;position:fixed;bottom:80px;right:20px;width:92%;max-width:360px;height:460px;background:#111;border:2px solid #ff0000;border-radius:15px;z-index:9999;flex-direction:column;overflow:hidden;box-shadow:0 0 22px rgba(255,0,0,0.35);font-family:'Cairo',sans-serif}
-  .ai-header{background:#ff0000;color:#fff;padding:13px 15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
-  .ai-messages{flex:1;padding:14px;overflow-y:auto;color:#fff;font-size:14px;display:flex;flex-direction:column;gap:10px}
-  .msg-user{background:#ff0000;padding:10px 12px;border-radius:12px 12px 0 12px;align-self:flex-end;max-width:85%;line-height:1.5;white-space:pre-wrap}
-  .msg-ai{background:#222;padding:10px 12px;border-radius:12px 12px 12px 0;align-self:flex-start;max-width:85%;line-height:1.5;border-right:3px solid #ff0000;white-space:pre-wrap}
+
+  /* واجهة AI BFC بالأسئلة والأجوبة */
+  .ai-btn{position:fixed;bottom:20px;right:20px;background:#ff0000;color:#fff;border:none;padding:14px 20px;border-radius:50px;font-size:15px;font-weight:800;cursor:pointer;z-index:9999;box-shadow:0 0 16px rgba(255,0,0,0.55);font-family:'Cairo',sans-serif;display:flex;align-items:center;gap:8px}
+  .ai-chat-box{display:none;position:fixed;bottom:80px;right:20px;width:93%;max-width:390px;height:520px;background:#111;border:2px solid #ff0000;border-radius:16px;z-index:9999;flex-direction:column;overflow:hidden;box-shadow:0 0 24px rgba(255,0,0,0.38);font-family:'Cairo',sans-serif}
+  .ai-header{background:#ff0000;color:#fff;padding:12px 15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+  .faq-bar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#161616;border-bottom:1px solid #2b2b2b}
+  .ai-messages{flex:1;padding:12px;overflow-y:auto;color:#fff;font-size:13.8px;display:flex;flex-direction:column;gap:10px}
+  .msg-user{background:#ff0000;padding:9px 12px;border-radius:12px 12px 0 12px;align-self:flex-end;max-width:86%;line-height:1.6;white-space:pre-wrap}
+  .msg-ai{background:#202026;padding:10px 12px;border-radius:12px 12px 12px 0;align-self:flex-start;max-width:92%;line-height:1.7;border-right:3px solid #ff0000;white-space:pre-wrap}
   .ai-input-area{padding:10px;display:flex;gap:6px;border-top:1px solid #333;background:#0a0a0a}
-  .ai-input{flex:1;padding:10px 12px;border:1px solid #2b2b2b;background:#000;color:#fff;border-radius:8px;outline:none;font-family:'Cairo',sans-serif}
+  .ai-input{flex:1;padding:10px 12px;border:1px solid #2b2b2b;background:#000;color:#fff;border-radius:8px;outline:none;font-family:'Cairo',sans-serif;font-size:13.5px}
+  .ai-input:focus{border-color:#ff0000}
   .ai-send{background:#ff0000;color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:800;font-family:'Cairo',sans-serif}
-  .typing{font-size:12px;color:#ff7b7b;padding:0 14px 8px;display:none}
+
   .toasts{position:fixed;bottom:16px;left:16px;display:flex;flex-direction:column-reverse;gap:8px;z-index:9998;max-width:320px}
   .tst{background:rgba(12,9,20,.96);border:1px solid var(--red);border-right:4px solid var(--red);border-radius:11px;padding:10px 13px;font-size:.86rem;font-weight:700}
   .tst.ok{border-color:var(--green);border-right-color:var(--green)}
@@ -87,7 +92,7 @@
 
 <div class="wrap">
   <div class="uptime-bar">
-    <div><span class="dot"></span><strong class="grn">الموقع شغال 24/24</strong> • <span class="cyan">BFC_YT ROBLOX HUB</span></div>
+    <div><span class="dot"></span><strong class="grn">الموقع يعمل على مدار الساعة 24/24</strong> • <span class="cyan">BFC_YT ROBLOX HUB</span></div>
     <div>مدة التشغيل المستمرة: <strong class="cyan" id="upTimer">00 يوم • 00:00:00</strong></div>
   </div>
 
@@ -97,44 +102,44 @@
       <span>ROBLOX HUB</span>
     </div>
     <div class="nav-acts">
-      <a class="btn btn-g" id="lnkYt1" href="#" target="_blank" rel="noopener">YouTube BFC_YT</a>
-      <a class="btn btn-g" id="lnkYt2" href="#" target="_blank" rel="noopener">YouTube ADAM HUB</a>
-      <a class="btn btn-c" id="lnkDcNav" href="#" target="_blank" rel="noopener">Discord</a>
+      <a class="btn btn-g" id="lnkYt1" href="#" target="_blank" rel="noopener">قناة يوتيوب BFC_YT</a>
+      <a class="btn btn-g" id="lnkYt2" href="#" target="_blank" rel="noopener">قناة يوتيوب ADAM HUB</a>
+      <a class="btn btn-c" id="lnkDcNav" href="#" target="_blank" rel="noopener">سيرفر ديسكورد</a>
     </div>
   </nav>
 
   <header class="hero">
     <h1>مرحباً بكم في <span>BFC_YT</span></h1>
     <p>
-      هنا متوفرة <strong>أشهر وأحسن السكربتات والهاكات</strong>، و<strong>السكربتات متواجدة أيضاً في سيرفر الديسكورد</strong> مع كثير من الأشياء المميزة: نسخ مباشر للسكربتات، بحث فوري، تطبيق <strong>Delta</strong> للأندرويد والآيفون، ومساعد <strong>AI BFC</strong>.
+      هنا تتوفر <strong>أشهر وأفضل السكربتات والأدوات</strong>، كما أن <strong>السكربتات والعديد من المزايا الحصرية متوفرة أيضاً في سيرفر الديسكورد الرسمي</strong>، مع إمكانية النسخ المباشر للسكربتات، وتحميل مشغل <strong>Delta</strong> للأندرويد والآيفون، ودليل الأسئلة والأجوبة في <strong>AI BFC</strong>.
     </p>
     <div class="hbtns">
-      <button class="btn" onclick="goPane('scripts')">أشهر السكربتات والهاكات</button>
-      <button class="btn btn-c" onclick="goPane('apps')">تطبيق Delta (Android & iOS)</button>
-      <button class="btn" onclick="toggleAIChat()">AI BFC</button>
-      <a class="btn btn-g" id="lnkDcHero" href="#" target="_blank" rel="noopener">سيرفر الديسكورد الرسمي</a>
+      <button class="btn" onclick="goPane('scripts')">أشهر السكربتات والأدوات</button>
+      <button class="btn btn-c" onclick="goPane('apps')">مشغل Delta (Android & iOS)</button>
+      <button class="btn" onclick="toggleAIChat()">أسئلة وأجوبة AI BFC</button>
+      <a class="btn btn-g" id="lnkDcHero" href="#" target="_blank" rel="noopener">الانضمام إلى سيرفر الديسكورد</a>
     </div>
   </header>
 
   <div class="tabs">
-    <button class="tbtn act" data-p="scripts" onclick="goPane('scripts')">🔥 أشهر السكربتات والهاكات</button>
-    <button class="tbtn" data-p="apps" onclick="goPane('apps')">📱 تطبيق Delta</button>
+    <button class="tbtn act" data-p="scripts" onclick="goPane('scripts')">🔥 أشهر السكربتات والأدوات</button>
+    <button class="tbtn" data-p="apps" onclick="goPane('apps')">📱 مشغل Delta</button>
     <button class="tbtn" data-p="community" onclick="goPane('community')">💬 سيرفر الديسكورد والقنوات</button>
   </div>
 
   <section id="scripts" class="pane act">
     <div class="dc-note">
-      <span>💬 السكربتات وكثير من الأشياء المميزة متوفرة أيضاً في <strong>سيرفر الديسكورد</strong>.</span>
+      <span>💬 السكربتات والعديد من المزايا المميزة متوفرة أيضاً في <strong>سيرفر الديسكورد الرسمي</strong>.</span>
       <a class="btn btn-c" id="lnkDcBar" href="#" target="_blank" rel="noopener">دخول سيرفر الديسكورد</a>
     </div>
 
     <div class="sbar">
-      <input id="searchBox" class="inp" type="text" placeholder="ابحث عن سكربت أو هاك أو لعبة (مثلاً: Blox Fruits, 99 Nights, Brookhaven, ESP, Aimbot)..." oninput="filterTop()" onkeydown="if(event.key==='Enter') fetchLiveScripts()"/>
+      <input id="searchBox" class="inp" type="text" placeholder="ابحث عن سكربت أو اسم لعبة (مثال: Blox Fruits، 99 Nights، Brookhaven)..." oninput="filterTop()" onkeydown="if(event.key==='Enter') fetchLiveScripts()"/>
       <label class="chk-wrap">
         <input id="keylessOnly" type="checkbox" onchange="filterTop()"/>
         <span>بدون مفتاح فقط</span>
       </label>
-      <button class="btn btn-c" onclick="fetchLiveScripts()">بحث وجلب سكربتات</button>
+      <button class="btn btn-c" onclick="fetchLiveScripts()">بحث وجلب السكربتات</button>
     </div>
     <div id="scriptsGrid" class="grid"></div>
   </section>
@@ -147,10 +152,10 @@
             <span class="pill pill-ok">ANDROID</span>
             <span class="pill">Delta Android</span>
           </div>
-          <h3>Delta Executor — Android</h3>
-          <p>نسخة Delta المخصصة لهواتف الأندرويد. قبل التحميل: تأكد من توفر مساحة كافية ويفضل تجربة السكربتات على حساب ثانوي أولاً.</p>
+          <h3>مشغل Delta — نظام أندرويد (Android)</h3>
+          <p>نسخة Delta المخصصة لهواتف أندرويد. تأكد من توفر مساحة كافية على جهازك ويُفضل تجربة السكربتات على حساب ثانوي أولاً.</p>
         </div>
-        <a class="btn" id="lnkDa" href="#" target="_blank" rel="noopener">تحميل Delta أندرويد</a>
+        <a class="btn" id="lnkDa" href="#" target="_blank" rel="noopener">تحميل Delta لأندرويد</a>
       </article>
 
       <article class="card">
@@ -159,10 +164,10 @@
             <span class="pill pill-c">IOS</span>
             <span class="pill">Delta iOS</span>
           </div>
-          <h3>Delta Executor — iOS (آيفون / آيباد)</h3>
-          <p>نسخة Delta المخصصة لأجهزة iOS. قبل التحميل: تحقق من خيارات التثبيت المتاحة وتوافق جهازك، ويُفضل تجربة حساب ثانوي أولاً.</p>
+          <h3>مشغل Delta — نظام آيفون وآيباد (iOS)</h3>
+          <p>نسخة Delta المخصصة لأجهزة iOS. تحقق من خيارات التثبيت المتاحة وتوافق جهازك، ويُفضل تجربة السكربتات على حساب ثانوي أولاً.</p>
         </div>
-        <a class="btn btn-c" id="lnkDi" href="#" target="_blank" rel="noopener">تحميل Delta iOS</a>
+        <a class="btn btn-c" id="lnkDi" href="#" target="_blank" rel="noopener">تحميل Delta لآيفون (iOS)</a>
       </article>
     </div>
   </section>
@@ -173,7 +178,7 @@
         <div>
           <span class="pill pill-ok">DISCORD</span>
           <h3>سيرفر BFC الرسمي</h3>
-          <p>السكربتات وكثير من الأشياء المميزة متوفرة في سيرفر الديسكورد — انضم الآن وتواصل مع المجتمع.</p>
+          <p>السكربتات والعديد من المزايا المميزة متوفرة في سيرفر الديسكورد — انضم الآن وتواصل مع المجتمع.</p>
         </div>
         <a class="btn" id="lnkDcCard" href="#" target="_blank" rel="noopener">دخول سيرفر الديسكورد</a>
       </article>
@@ -182,7 +187,7 @@
         <div>
           <span class="pill">YOUTUBE</span>
           <h3>قناة BFC_YT الرسمية</h3>
-          <p>تابع شروحات السكربتات وآخر تحديثات روبلوكس على القناة الرسمية.</p>
+          <p>تابع شروحات السكربتات وآخر المستجدات على القناة الرسمية.</p>
         </div>
         <a class="btn btn-g" id="lnkYt1Card" href="#" target="_blank" rel="noopener">زيارة قناة BFC_YT</a>
       </article>
@@ -191,7 +196,7 @@
         <div>
           <span class="pill pill-c">YOUTUBE</span>
           <h3>قناة ADAM HUB</h3>
-          <p>القناة الثانية الخاصة بالمشاريع والسكربتات والأفكار الجديدة.</p>
+          <p>القناة الخاصة بالمشاريع والأدوات والأفكار الجديدة.</p>
         </div>
         <a class="btn btn-c" id="lnkYt2Card" href="#" target="_blank" rel="noopener">زيارة قناة ADAM HUB</a>
       </article>
@@ -199,24 +204,29 @@
   </section>
 
   <footer>
-    BFC_YT • <a id="fDc" href="#" target="_blank" style="color:var(--red);text-decoration:none">Discord</a> • <a id="fYt1" href="#" target="_blank" style="color:var(--cyan);text-decoration:none">BFC_YT</a> • <a id="fYt2" href="#" target="_blank" style="color:var(--green);text-decoration:none">ADAM HUB</a>
+    BFC_YT • <a id="fDc" href="#" target="_blank" style="color:var(--red);text-decoration:none">سيرفر ديسكورد</a> • <a id="fYt1" href="#" target="_blank" style="color:var(--cyan);text-decoration:none">قناة BFC_YT</a> • <a id="fYt2" href="#" target="_blank" style="color:var(--green);text-decoration:none">قناة ADAM HUB</a>
   </footer>
 </div>
 
-<button class="ai-btn" onclick="toggleAIChat()">🤖 AI BFC</button>
+<button class="ai-btn" onclick="toggleAIChat()">🤖 أسئلة وأجوبة AI BFC</button>
 
 <div class="ai-chat-box" id="aiChatBox">
   <div class="ai-header">
-    <span>AI BFC - مساعدك الذكي</span>
+    <span>AI BFC — دليل الأسئلة والأجوبة</span>
     <span style="cursor:pointer;" onclick="toggleAIChat()">✖</span>
   </div>
-  <div class="ai-messages" id="aiMessages">
-    <div class="msg-ai">أهلاً بك يا آدم! أنا AI BFC، واجد نجاوبك على أي سؤال أو طلب. شنو بغيتي؟</div>
+  <div class="faq-bar">
+    <button class="btn btn-sm" onclick="askPreset('discord')">ماذا أستفيد في الديسكورد؟</button>
+    <button class="btn btn-sm btn-c" onclick="askPreset('delta')">كيف أشغل Delta؟</button>
+    <button class="btn btn-sm btn-g" onclick="askPreset('scripts')">كيف أنسخ وأشغل السكربتات؟</button>
+    <button class="btn btn-sm btn-g" onclick="askPreset('channels')">القنوات والمزايا</button>
   </div>
-  <div class="typing" id="typingIndicator">AI BFC كيكتب...</div>
+  <div class="ai-messages" id="aiMessages">
+    <div class="msg-ai">مرحباً بك في مساعد AI BFC! اختر سؤالاً من الأزرار بالأعلى أو اكتب سؤالك حول الديسكورد، أو تشغيل Delta، أو السكربتات والقنوات.</div>
+  </div>
   <div class="ai-input-area">
-    <input type="text" class="ai-input" id="aiInput" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') sendAIMessage()">
-    <button class="ai-send" onclick="sendAIMessage()">إرسال</button>
+    <input type="text" class="ai-input" id="aiInput" placeholder="اكتب سؤالك هنا (مثال: ديسكورد، دلتا، سكربت)..." onkeypress="if(event.key==='Enter') sendFaqMessage()">
+    <button class="ai-send" onclick="sendFaqMessage()">إرسال</button>
   </div>
 </div>
 
@@ -269,12 +279,8 @@
     s1: _splitPack("https://scriptblox.com/api/script/search?q="),
     s2: _splitPack("https://scriptblox.com/api/script/fetch?q="),
     px: _splitPack("https://api.allorigins.win/raw?url="),
-    a1: _splitPack("https://text.pollinations.ai/"),
-    a2: _splitPack("https://api.duckduckgo.com/?q="),
     ep: _splitPack("1796515200000"),
-    gh: _splitPack("https://raw.githubusercontent.com/adamsolohub/BFC_YT/main/scripts/"),
-    ak: _splitPack("AQ.Ab8RN6KI47Li7BMCgYEZEwr32V_fF18vVkM_F3EedEM9OrXvQA"),
-    gm: _splitPack("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=")
+    gh: _splitPack("https://raw.githubusercontent.com/adamsolohub/BFC_YT/main/scripts/")
   };
 
   const _CFG = Object.fromEntries(Object.entries(_V).map(([k, v]) => [k, _joinParts(v)]));
@@ -286,7 +292,6 @@
   setHref('lnkDa', _CFG.da);
   setHref('lnkDi', _CFG.di);
 
-  // Matrix rain
   const c = document.getElementById('mx');
   if (c && c.getContext) {
     const ctx = c.getContext('2d');
@@ -313,7 +318,6 @@
     }, 50);
   }
 
-  // Uptime timer
   const epNum = Number(_CFG.ep) || Date.now();
   const upEl = document.getElementById('upTimer');
   const tickUp = () => {
@@ -346,11 +350,11 @@
   };
 
   const TOP_SCRIPTS = [
-    { title: 'BFC Blox Fruits — Auto Farm & Mastery Hack', game: 'Blox Fruits', tag: 'TOP HACK', keyless: true, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'blox-fruits-top.lua"))()' },
-    { title: 'BFC 99 Nights in the Forest — Survival & ESP Hack', game: '99 Nights in the Forest', tag: 'BEST SCRIPT', keyless: true, code: 'loadstring(game:HttpGet("' + _CFG.gh + '99-nights-esp.lua"))()' },
-    { title: 'BFC Universal Hack — ESP, Aimbot, Speed & Fly', game: 'Universal Hack', tag: 'HACK HUB', keyless: true, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'universal-hack.lua"))()' },
+    { title: 'BFC Blox Fruits — Auto Farm & Mastery', game: 'Blox Fruits', tag: 'TOP SCRIPT', keyless: true, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'blox-fruits-top.lua"))()' },
+    { title: 'BFC 99 Nights in the Forest — Survival & ESP', game: '99 Nights in the Forest', tag: 'BEST SCRIPT', keyless: true, code: 'loadstring(game:HttpGet("' + _CFG.gh + '99-nights-esp.lua"))()' },
+    { title: 'BFC Universal Script — ESP, Aimbot, Speed & Fly', game: 'Universal', tag: 'SCRIPT HUB', keyless: true, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'universal-hack.lua"))()' },
     { title: 'BFC Brookhaven RP — Troll & Teleport Hub', game: 'Brookhaven RP', tag: 'POPULAR', keyless: false, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'brookhaven-hub.lua"))()' },
-    { title: 'BFC Blade Ball — Auto Parry & Clash Hack', game: 'Blade Ball', tag: 'TOP HACK', keyless: true, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'blade-ball-parry.lua"))()' },
+    { title: 'BFC Blade Ball — Auto Parry & Clash', game: 'Blade Ball', tag: 'TOP SCRIPT', keyless: true, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'blade-ball-parry.lua"))()' },
     { title: 'BFC Rivals — Silent Aim & ESP', game: 'Rivals', tag: 'BEST SCRIPT', keyless: false, code: 'loadstring(game:HttpGet("' + _CFG.gh + 'rivals-aim.lua"))()' }
   ];
 
@@ -358,7 +362,7 @@
     const grid = document.getElementById('scriptsGrid');
     if (!grid) return;
     if (!list.length) {
-      grid.innerHTML = '<div class="card"><p>اكتب اسم اللعبة أو السكربت واضغط على "بحث وجلب سكربتات" أو ادخل سيرفر الديسكورد لرؤية المزيد.</p></div>';
+      grid.innerHTML = '<div class="card"><p>اكتب اسم اللعبة أو السكربت واضغط على "بحث وجلب السكربتات" أو ادخل سيرفر الديسكورد للاطلاع على المزيد.</p></div>';
       return;
     }
     grid.innerHTML = list.map(item => `
@@ -410,7 +414,7 @@
     const keylessOnly = Boolean(document.getElementById('keylessOnly') && document.getElementById('keylessOnly').checked);
     const grid = document.getElementById('scriptsGrid');
     if (!q) { filterTop(); return; }
-    if (grid) grid.innerHTML = '<div class="card"><p class="cyan">جاري البحث وجلب السكربتات لـ "' + esc(q) + '"...</p></div>';
+    if (grid) grid.innerHTML = '<div class="card"><p class="cyan">جارٍ البحث وجلب السكربتات لـ "' + esc(q) + '"...</p></div>';
 
     let rawList = [];
     for (const ep of [_CFG.s1 + encodeURIComponent(q) + '&max=12', _CFG.s2 + encodeURIComponent(q) + '&max=12']) {
@@ -440,10 +444,31 @@
     }
   };
 
-  const LOCAL_REPLIES = [
-    { match: /^(سلام|السلام|هلا|اهلا|أهلا|الو|الوو|hi|hello)/i, reply: 'أهلاً بك في AI BFC! كيفاش نقدر نعاونك اليوم فالموقع، السكربتات، أو البرمجة؟' },
-    { match: /(كيداير|كداير|لاباس|كيف حالك|اخبارك|صفا)/i, reply: 'بخير والحمد لله! أنا واجد 24/24، شنو بغيتي نديرو دابا؟' },
-    { match: /(ديسكورد|discord)/i, reply: 'السكربتات وأشياء مميزة بزاف متوفرة أيضاً في سيرفر الديسكورد الرسمي ديال BFC.' }
+  const QA_BANK = [
+    {
+      key: 'discord',
+      match: /(ديسكورد|discord|سيرفر|استفاد|استفيد|مزايا)/i,
+      q: 'ماذا أستفيد عند دخول سيرفر الديسكورد؟',
+      a: 'السؤال: ماذا أستفيد عند دخول سيرفر الديسكورد؟\nالجواب: السكربتات والعديد من المزايا المميزة متوفرة في سيرفر الديسكورد؛ حيث يمكنك الحصول على تحديثات السكربتات، والمشاركة مع المجتمع، والاطلاع على المنشورات والملفات الجديدة باستمرار.'
+    },
+    {
+      key: 'delta',
+      match: /(دلتا|delta|تشغيل|تحميل|اندرويد|android|ايفون|ios|تثبيت)/i,
+      q: 'كيف أشغل وأستعمل Delta؟',
+      a: 'السؤال: كيف أشغل وأستعمل Delta؟\nالجواب:\n1. انتقل إلى قسم "مشغل Delta" واختر نسخة جهازك (Android أو iOS).\n2. حمّل النسخة المناسبة وتأكد من توفر مساحة كافية وملاءمتها لنظام جهازك.\n3. افتح المشغل، انسخ السكربت المطلوب من قسم السكربتات، ثم الصقه ونفّذه داخل اللعبة.\n4. يُنصح دائماً بتجربة السكربتات على حساب ثانوي أولاً.'
+    },
+    {
+      key: 'scripts',
+      match: /(سكربت|سكربتات|نسخ|مفتاح|keyless|بحث)/i,
+      q: 'كيف أبحث عن السكربتات وأنسخها؟',
+      a: 'السؤال: كيف أبحث عن السكربتات وأنسخها؟\nالجواب: يمكنك تصفح أشهر السكربتات مباشرة، أو تفعيل خيار "بدون مفتاح فقط"، أو كتابة اسم اللعبة في خانة البحث ثم الضغط على "بحث وجلب السكربتات"، وبعد ذلك الضغط على "نسخ السكربت مباشرة".'
+    },
+    {
+      key: 'channels',
+      match: /(قناة|قنوات|يوتيوب|youtube|bfc|adam)/i,
+      q: 'ما هي القنوات والروابط المتوفرة في الموقع؟',
+      a: 'السؤال: ما هي القنوات والروابط المتوفرة في الموقع؟\nالجواب: يتضمن الموقع روابط سريعة للوصول إلى قناة يوتيوب BFC_YT، وقناة يوتيوب ADAM HUB، وسيرفر الديسكورد الرسمي، بالإضافة إلى قسم مشغل Delta.'
+    }
   ];
 
   window.toggleAIChat = function() {
@@ -451,7 +476,7 @@
     if (chat) chat.style.display = (chat.style.display === 'flex') ? 'none' : 'flex';
   };
 
-  function appendAiMsg(cls, txt) {
+  function appendFaqMsg(cls, txt) {
     const box = document.getElementById('aiMessages');
     if (!box) return;
     const el = document.createElement('div');
@@ -461,55 +486,27 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  window.sendAIMessage = async function() {
+  window.askPreset = function(key) {
+    const item = QA_BANK.find(x => x.key === key) || QA_BANK[0];
+    appendFaqMsg('msg-user', item.q);
+    appendFaqMsg('msg-ai', item.a);
+  };
+
+  window.sendFaqMessage = function() {
     const input = document.getElementById('aiInput');
-    const typing = document.getElementById('typingIndicator');
     const text = input ? input.value.trim() : '';
     if (!text) return;
-
-    appendAiMsg('msg-user', text);
+    appendFaqMsg('msg-user', text);
     input.value = '';
-    if (typing) typing.style.display = 'block';
 
-    const prompt = "أنت AI BFC، مساعد مباشر ومرن وسريع. جاوب بوضوح على الطلب التالي:\n" + text;
-
-    try {
-      if (_CFG.ak && _CFG.ak.startsWith("AIza")) {
-        const res = await fetch(_CFG.gm + encodeURIComponent(_CFG.ak), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-          if (reply && reply.trim()) {
-            if (typing) typing.style.display = 'none';
-            appendAiMsg('msg-ai', reply.trim());
-            return;
-          }
-        }
-      }
-
-      for (let i = 0; i < 2; i++) {
-        const fbRes = await fetch(_CFG.a1 + encodeURIComponent(prompt) + '?seed=' + (Date.now() + i));
-        if (fbRes.ok) {
-          const fbText = (await fbRes.text()).trim();
-          if (fbText && !fbText.toLowerCase().includes('error') && !fbText.toLowerCase().includes('rate limit')) {
-            if (typing) typing.style.display = 'none';
-            appendAiMsg('msg-ai', fbText);
-            return;
-          }
-        }
-      }
-
-      const found = LOCAL_REPLIES.find(item => item.match.test(text));
-      if (typing) typing.style.display = 'none';
-      appendAiMsg('msg-ai', found ? found.reply : ('وصلني طلبك: "' + text + '". عاود جرّب بعد قليل.'));
-    } catch (_) {
-      const found = LOCAL_REPLIES.find(item => item.match.test(text));
-      if (typing) typing.style.display = 'none';
-      appendAiMsg('msg-ai', found ? found.reply : '⚠️ وقع مشكل مؤقت فالاتصال. عاود جرّب بعد شوية.');
+    const found = QA_BANK.find(item => item.match.test(text));
+    if (found) {
+      appendFaqMsg('msg-ai', found.a);
+    } else {
+      appendFaqMsg(
+        'msg-ai',
+        'السؤال: ' + text + '\nالجواب: السكربتات والعديد من المزايا المميزة متوفرة أيضاً في سيرفر الديسكورد. يمكنك استخدام الأزرار بالأعلى لمعرفة كيفية تشغيل Delta، أو فوائد الديسكورد، أو طريقة نسخ السكربتات.'
+      );
     }
   };
 
